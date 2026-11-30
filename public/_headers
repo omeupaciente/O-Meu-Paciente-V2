@@ -1,0 +1,18 @@
+# Cabecalhos de seguranca aplicados a todas as paginas.
+
+/*
+  # Impede que o formulario do paciente seja embutido dentro de outro site.
+  # Sem isso, alguem poderia montar uma pagina falsa com o formulario real
+  # dentro e capturar o que o paciente digita.
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+
+  # Impede o navegador de adivinhar o tipo de um arquivo e executa-lo errado.
+  X-Content-Type-Options: nosniff
+
+  # Nao vaza o token do link para sites de terceiros pelo cabelhario Referer.
+  # Sem isso, o endereco completo /p/ABC123 poderia chegar a outro servidor.
+  Referrer-Policy: strict-origin-when-cross-origin
+
+  # A pagina do paciente nao usa camera, microfone nem localizacao.
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

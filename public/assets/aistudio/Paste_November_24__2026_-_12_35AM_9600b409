@@ -1,0 +1,932 @@
+Preparei um briefing completo para você levar ao Google AI Studio. A ideia é apresentar o contexto, as funcionalidades possíveis, os três perfis de usuários e solicitar uma avaliação crítica do produto antes de avançarmos para o desenvolvimento.
+
+PROJETO — APLICATIVO DE ACOMPANHAMENTO DO DIABETES
+
+O Meu Paciente
+
+1. Contexto do projeto
+
+O Meu Paciente é uma plataforma complementar para médicos e clínicas, criada inicialmente para preparar consultas médicas, organizar informações dos pacientes e facilitar o acesso do médico aos dados relevantes para o atendimento.
+
+Queremos planejar um futuro módulo de acompanhamento de doenças crônicas, começando pelo diabetes.
+
+O objetivo não é criar apenas uma caderneta digital de glicemia, mas uma ferramenta que permita:
+
+* Ao paciente compreender melhor sua condição de saúde;
+* Ao cuidador organizar e acompanhar o tratamento;
+* Ao médico acessar informações relevantes de maneira rápida, visual e organizada;
+
+A plataforma não deverá substituir o prontuário médico, realizar diagnósticos, prescrever tratamentos ou alterar medicamentos automaticamente.
+
+2. Caso de referência
+
+Para pensar nas funcionalidades, utilizaremos um caso real como referência funcional, sem utilizar dados identificáveis nos protótipos.
+
+Paciente:
+
+* Mulher de 85 anos;
+* Viúva;
+* Diabetes tipo 2 descontrolado;
+* Utiliza insulina no horário do almoço;
+* Mede a glicemia pela manhã e à noite;
+* Não sabe ler;
+* Compreende desenhos, símbolos, fotografias e gráficos simples;
+* Depende da filha para realizar as medições e organizar o tratamento;
+* É acompanhada por uma endocrinologista;
+* Utiliza medicamentos e insumos que precisam ser adquiridos ou retirados pelo SUS;
+
+A filha é responsável por grande parte da organização dos cuidados, incluindo medicamentos, receitas, exames, consultas e reposição de insumos.
+
+Precisamos desenvolver uma experiência que seja útil para essas três pessoas: paciente, cuidadora e médica.
+
+3. Princípios fundamentais
+
+O aplicativo deve ser extremamente simples para o paciente, prático para o cuidador e completo para o médico.
+
+Não queremos uma plataforma de artigos, notícias ou textos educativos sobre diabetes.
+
+A compreensão da doença deve acontecer por meio dos próprios registros, comparações, desenhos, gráficos, símbolos, fotografias e recursos sonoros.
+
+O aplicativo deve ensinar visualmente, durante a utilização cotidiana.
+
+Não queremos que o paciente tenha que compreender termos técnicos, interpretar gráficos complexos ou realizar cálculos.
+
+O objetivo não é incentivar simplesmente a redução da glicemia, mas ajudar o paciente a compreender o acompanhamento em relação às metas individualizadas pelo médico.
+
+⸻
+
+PARTE I — EXPERIÊNCIA DO PACIENTE
+
+4. Tela inicial
+
+A interface deverá ser pensada inclusive para pessoas idosas que não sabem ler.
+
+Possíveis elementos:
+
+* Fotografia ou identificação do paciente;
+* Última glicemia registrada;
+* Número em tamanho grande;
+* Representação visual da glicemia em relação à meta médica;
+* Símbolo indicando valor abaixo, dentro ou acima da faixa configurada;
+* Representação visual da rotina do dia;
+* Desenho do sol nas atividades da manhã;
+* Desenho representando o almoço;
+* Desenho da lua nas atividades da noite;
+* Fotografias dos medicamentos e dispositivos utilizados;
+* Identificação visual dos cuidados já realizados;
+* Identificação dos cuidados ainda pendentes;
+* Possibilidade de ouvir as informações;
+
+A interface deve utilizar poucos elementos por tela.
+
+5. Compreensão visual da glicemia
+
+O paciente deverá conseguir compreender visualmente:
+
+* Se a glicemia registrada está abaixo, dentro ou acima da faixa definida pelo médico;
+* Se os valores registrados estão aumentando ou diminuindo;
+* Como foram as medições da manhã;
+* Como foram as medições da noite;
+* Como foi a última semana;
+* Como foi o último mês;
+* Quantos dias realizou as medições previstas;
+* Como os valores antes e depois das refeições se diferenciam, quando existirem medições correspondentes;
+
+Possíveis recursos visuais:
+
+* Barra horizontal com indicador de posição;
+* Setas;
+* Símbolos de identificação;
+* Gráficos de linha extremamente simples;
+* Comparações lado a lado;
+* Calendários visuais;
+* Representações de manhã, tarde e noite;
+* Áudio opcional;
+
+Não utilizar apenas cores para transmitir informações.
+
+Não criar classificações moralizantes, como paciente bom, ruim, obediente ou desobediente.
+
+6. Minha evolução
+
+O paciente poderá visualizar sua evolução de maneira simplificada.
+
+Possibilidades:
+
+* Comparação entre esta semana e a semana anterior;
+* Comparação entre este mês e o mês anterior;
+* Evolução das medições da manhã;
+* Evolução das medições da noite;
+* Quantidade de registros dentro da faixa configurada;
+* Evolução da hemoglobina glicada, quando disponível;
+* Comparação entre resultados laboratoriais anteriores e atuais;
+
+Avaliar quais representações são realmente compreensíveis para pacientes com baixa escolaridade ou analfabetismo.
+
+7. Meu tratamento
+
+Representação visual do tratamento individualizado.
+
+Possibilidades:
+
+* Fotografias reais dos medicamentos;
+* Fotografias das embalagens;
+* Fotografias dos dispositivos de aplicação;
+* Horários representados por sol, refeições e lua;
+* Confirmação visual do medicamento administrado;
+* Confirmação visual da insulina aplicada;
+* Identificação do próximo cuidado previsto;
+
+O aplicativo apresenta as orientações registradas e validadas pelo profissional. Não deverá sugerir alterações de dose.
+
+⸻
+
+PARTE II — EXPERIÊNCIA DO CUIDADOR
+
+8. Central de cuidados
+
+O cuidador poderá visualizar em uma única tela tudo que precisa fazer.
+
+Exemplo de rotina:
+
+Manhã: medir glicemia;
+
+Almoço: administrar insulina conforme prescrição;
+
+Noite: medir glicemia;
+
+Também poderão aparecer outras atividades configuradas conforme as necessidades individuais.
+
+Possíveis recursos:
+
+* Cuidados previstos para hoje;
+* Cuidados realizados;
+* Cuidados sem confirmação;
+* Cuidados informados como não realizados;
+* Lembretes;
+* Pendências;
+* Próximos compromissos;
+* Atalhos para registros rápidos;
+
+O sistema deve diferenciar a ausência de registro da confirmação de que um cuidado não foi realizado.
+
+9. Registro de glicemia
+
+O lançamento deve ser rápido e exigir o mínimo possível de informações.
+
+Dados possíveis:
+
+* Valor da glicemia;
+* Unidade de medida;
+* Data;
+* Horário;
+* Momento da medição;
+* Pessoa responsável pelo registro;
+* Origem da informação;
+* Observação opcional;
+
+Momentos configuráveis:
+
+* Em jejum;
+* Antes do café da manhã;
+* Após o café da manhã;
+* Antes do almoço;
+* Após o almoço;
+* Antes do jantar;
+* Após o jantar;
+* Antes de dormir;
+* Durante a madrugada;
+* Outros momentos definidos pelo médico;
+
+A rotina deve apresentar prioritariamente os momentos solicitados para aquele paciente.
+
+Recursos complementares:
+
+* Teclado numérico;
+* Preenchimento automático da data e horário, permitindo correção;
+* Registro retroativo;
+* Correção de lançamentos com histórico de alterações;
+* Fotografia do visor do glicosímetro;
+* Reconhecimento do valor por imagem, sujeito à confirmação;
+* Importação futura por dispositivos compatíveis;
+* Registro offline com sincronização segura;
+
+10. Caderneta digital
+
+Visualização semelhante à caderneta física já utilizada pelos pacientes.
+
+Possibilidades:
+
+* Tabela diária;
+* Tabela semanal;
+* Tabela mensal;
+* Colunas correspondentes aos horários personalizados;
+* Mapa de calor;
+* Identificação visual das medições em relação às faixas médicas;
+* Observações;
+* Identificação de registros ausentes;
+* Filtros;
+* Exportação em PDF;
+* Exportação de dados estruturados;
+
+11. Registro de insulina
+
+Possíveis funcionalidades:
+
+* Nome e tipo de insulina;
+* Fotografia;
+* Dose prescrita como referência;
+* Dose efetivamente administrada;
+* Data e horário da aplicação;
+* Confirmação de aplicação;
+* Registro de aplicação não realizada;
+* Motivo informado;
+* Identificação de quem administrou;
+* Registro visual do local de aplicação;
+* Histórico dos locais utilizados;
+* Observações;
+* Histórico das mudanças de tratamento;
+
+Não incluir calculadora de doses ou recomendação automática de correção glicêmica.
+
+12. Medicamentos
+
+Aproveitar conceitos já desenvolvidos no módulo Saúde do aplicativo Minha Casa.
+
+Possibilidades:
+
+* Cadastro de medicamentos;
+* Fotografia;
+* Nome;
+* Dose;
+* Forma farmacêutica;
+* Posologia;
+* Horários;
+* Tipo de uso;
+* Data de início;
+* Data de término, quando aplicável;
+* Quantidade disponível;
+* Consumo previsto;
+* Validade;
+* Origem do medicamento;
+* Registro de administração;
+* Registro de esquecimentos;
+* Registro de suspensão informada;
+* Histórico de alterações;
+
+As mudanças de tratamento devem permanecer registradas, sem sobrescrever o histórico.
+
+13. Insumos e aparelhos
+
+Controle dos materiais necessários ao tratamento.
+
+Exemplos:
+
+* Tiras de glicemia;
+* Lancetas;
+* Agulhas;
+* Seringas;
+* Insulina;
+* Glicosímetro;
+* Sensores, quando utilizados;
+* Outros materiais de apoio;
+
+Funcionalidades:
+
+* Quantidade disponível;
+* Consumo diário estimado;
+* Previsão de término;
+* Alerta de estoque baixo;
+* Registro de compra;
+* Registro de retirada;
+* Ajuste manual de quantidade;
+* Validade;
+* Identificação do local de retirada;
+* Histórico de reposição;
+
+O consumo estimado deve ser tratado como previsão, permitindo correções pelo cuidador.
+
+14. Receitas médicas
+
+Possibilidades:
+
+* Cadastro da receita;
+* Medicamentos vinculados;
+* Data de emissão;
+* Validade;
+* Fotografia ou PDF;
+* Controle de renovação;
+* Lembrete de vencimento;
+* Histórico de receitas;
+
+Estados:
+
+* Precisa solicitar;
+* Solicitada;
+* Em acompanhamento;
+* Recebida;
+* Válida;
+* Vencida;
+
+O aplicativo apenas organiza receitas existentes, não realiza prescrição.
+
+15. Retiradas de medicamentos e insumos
+
+Considerar a realidade dos pacientes brasileiros que dependem do SUS, UBS, Farmácia Popular e outros serviços públicos.
+
+Possibilidades:
+
+* Medicamento ou insumo;
+* Local de retirada;
+* Quantidade prevista;
+* Data prevista;
+* Retirada realizada;
+* Retirada parcial;
+* Quantidade ainda pendente;
+* Medicamento indisponível;
+* Observações;
+* Histórico de retiradas;
+* Atualização do estoque após confirmação;
+* Lembretes;
+
+16. Processos administrativos e LME
+
+Recurso complementar para pacientes que dependem de medicamentos disponibilizados por processos administrativos.
+
+Possibilidades:
+
+* Número de protocolo;
+* Medicamento relacionado;
+* Documentos necessários;
+* Data de solicitação;
+* Validade;
+* Situação;
+* Renovação;
+* Pendências;
+
+Estados possíveis:
+
+* Em preparo;
+* Protocolado;
+* Em análise;
+* Aprovado;
+* Precisa renovar;
+
+Avaliar se esse recurso deve fazer parte do aplicativo ou permanecer em um módulo complementar de organização familiar.
+
+17. Registro de acontecimentos
+
+Permitir que o cuidador informe situações relevantes por meio de botões e desenhos, sem precisar escrever.
+
+Exemplos:
+
+* Alimentação diferente;
+* Comeu pouco;
+* Não realizou uma refeição;
+* Dormiu mal;
+* Apresentou tontura;
+* Apresentou fraqueza;
+* Apresentou tremores;
+* Apresentou sudorese;
+* Apresentou confusão;
+* Apresentou mal-estar;
+* Esteve doente;
+* Medicamento não administrado;
+* Insulina não administrada;
+* Dificuldade para conseguir medicamentos;
+* Queda;
+* Atendimento de emergência;
+* Internação;
+* Outro acontecimento;
+
+Possibilidade de registrar data, horário e observações.
+
+Essas informações devem ser opcionais e associadas ao período correspondente.
+
+O sistema não deverá atribuir automaticamente uma causa às alterações glicêmicas.
+
+18. Alimentação
+
+Não queremos obrigar o paciente a cadastrar todas as refeições ou contar calorias.
+
+Avaliar recursos simples:
+
+* Fotografia opcional da refeição;
+* Registro visual do que comeu;
+* Informação sobre ter comido normalmente ou menos que o habitual;
+* Horário da refeição;
+* Comparação entre glicemia antes e depois, quando houver medições correspondentes;
+* Registro de situações alimentares diferentes da rotina;
+
+Não classificar alimentos automaticamente como proibidos ou permitidos.
+
+19. Outros parâmetros de acompanhamento
+
+A infraestrutura poderá permitir que o médico habilite outros registros, conforme necessidade individual.
+
+Exemplos:
+
+* Pressão arterial;
+* Peso;
+* Hidratação;
+* Atividade física;
+* Sono;
+* Sintomas;
+* Quedas;
+* Outros parâmetros;
+
+Esses recursos não devem aparecer obrigatoriamente para todos os pacientes.
+
+20. Consultas
+
+Aproveitar a lógica Antes e Depois da consulta do Minha Casa.
+
+Possibilidades:
+
+* Próxima consulta;
+* Data e horário;
+* Profissional;
+* Local;
+* Dúvidas para levar;
+* Acontecimentos importantes desde o último atendimento;
+* Documentos para apresentar;
+* Orientações recebidas após a consulta;
+* Próximo retorno;
+* Histórico;
+* Lembretes;
+
+O aplicativo poderá preparar automaticamente uma seleção das informações registradas desde a última consulta.
+
+21. Exames
+
+Possibilidades:
+
+* Exames solicitados;
+* Exames pendentes;
+* Exames agendados;
+* Exames realizados;
+* Resultados pendentes;
+* Resultados recebidos;
+* Anexos;
+* Histórico;
+* Lembretes;
+
+22. Indicadores laboratoriais
+
+Permitir acompanhar resultados de exames relevantes para o diabetes, conforme necessidade definida pelo médico.
+
+Exemplos de indicadores:
+
+* Hemoglobina glicada;
+* Glicemia em jejum;
+* Creatinina;
+* Taxa de filtração glomerular informada no exame;
+* Relação albumina/creatinina urinária;
+* Colesterol LDL;
+* Colesterol HDL;
+* Triglicerídeos;
+* Outros indicadores configuráveis;
+
+Funcionalidades:
+
+* Data do exame;
+* Resultado;
+* Unidade;
+* Laboratório;
+* Referência laboratorial;
+* Meta individual, quando definida pelo médico;
+* Resultado anterior;
+* Gráfico de evolução;
+* Histórico;
+* Documento original;
+
+As referências laboratoriais e metas individualizadas não devem ser confundidas.
+
+23. Documentos
+
+Possibilidades:
+
+* Receitas;
+* Pedidos médicos;
+* Resultados de exames;
+* Relatórios;
+* Laudos;
+* Orientações;
+* Documentos relacionados a retiradas;
+* Processos administrativos;
+
+Os documentos devem permanecer protegidos e acessíveis somente aos perfis autorizados.
+
+⸻
+
+PARTE III — EXPERIÊNCIA DO MÉDICO
+
+24. Objetivo do painel médico
+
+O médico precisa conseguir compreender rapidamente o acompanhamento do paciente sem analisar individualmente dezenas ou centenas de registros.
+
+O painel deve apresentar uma síntese objetiva, com possibilidade de aprofundamento.
+
+A interface não deve parecer uma planilha nem um prontuário tradicional.
+
+25. Resumo do paciente
+
+Possíveis informações:
+
+* Identificação;
+* Idade;
+* Tipo de diabetes;
+* Tratamento atual informado;
+* Medicamentos relacionados ao diabetes;
+* Insulinas utilizadas;
+* Plano de monitoramento;
+* Data da última consulta;
+* Período analisado;
+* Últimos exames disponíveis;
+* Responsável pelos registros;
+
+26. Indicadores glicêmicos
+
+Avaliar a utilidade clínica de cada indicador.
+
+Possibilidades:
+
+* Média glicêmica;
+* Média em jejum;
+* Média por horário;
+* Média pela manhã;
+* Média à noite;
+* Mediana;
+* Menor valor registrado;
+* Maior valor registrado;
+* Desvio padrão;
+* Coeficiente de variação;
+* Quantidade de registros;
+* Quantidade de dias com medições;
+* Percentual de medições dentro da faixa configurada;
+* Percentual de medições abaixo da faixa;
+* Percentual de medições acima da faixa;
+* Distribuição das medições por horário;
+
+Não utilizar métricas de monitoramento contínuo como tempo no alvo quando os dados forem provenientes apenas de medições pontuais.
+
+27. Visualizações clínicas
+
+Possíveis recursos:
+
+* Gráfico de evolução glicêmica;
+* Gráfico separado por momento de medição;
+* Comparação entre manhã e noite;
+* Comparação antes e após refeições;
+* Mapa de calor;
+* Caderneta digital;
+* Distribuição dos valores;
+* Gráficos de resultados laboratoriais;
+* Comparação entre períodos;
+* Sobreposição temporal de registros de tratamento e glicemia;
+
+Filtros:
+
+* Últimos 7 dias;
+* Últimos 14 dias;
+* Últimos 30 dias;
+* Últimos 90 dias;
+* Desde a última consulta;
+* Período personalizado;
+
+28. Registros que merecem revisão
+
+O médico poderá acessar rapidamente ocorrências objetivas, conforme regras previamente aprovadas.
+
+Exemplos:
+
+* Medições abaixo da faixa configurada;
+* Medições acima da faixa configurada;
+* Registros repetidos fora da faixa;
+* Sintomas informados;
+* Insulina não administrada;
+* Medicamentos não administrados;
+* Dificuldades de acesso ao tratamento;
+* Quedas;
+* Internações;
+* Períodos sem registros;
+
+Cada destaque deve permitir acessar a informação original, data, horário e contexto.
+
+O sistema não deve determinar automaticamente diagnósticos, gravidade ou conduta.
+
+29. Acompanhamento do tratamento
+
+O médico poderá visualizar:
+
+* Aplicações de insulina informadas;
+* Horários;
+* Doses efetivamente administradas;
+* Doses não administradas;
+* Medicamentos em uso informado;
+* Esquecimentos;
+* Alterações registradas;
+* Dificuldades no tratamento;
+* Regularidade dos registros;
+* Eventos relacionados ao período;
+
+Diferenciar o tratamento orientado pelo médico do tratamento efetivamente informado pelo paciente ou cuidador.
+
+30. Evolução clínica e laboratorial
+
+Possibilidade de observar, dentro do mesmo período:
+
+* Medições glicêmicas domiciliares;
+* Hemoglobina glicada;
+* Outros exames pertinentes;
+* Mudanças de medicamentos;
+* Mudanças de insulina;
+* Peso;
+* Pressão arterial, quando pertinente;
+* Consultas realizadas;
+* Acontecimentos relevantes;
+
+O sistema deverá apresentar os dados temporalmente relacionados, sem afirmar relações causais automaticamente.
+
+31. Preparação da próxima consulta
+
+Gerar uma síntese do período desde o último atendimento.
+
+Possíveis informações:
+
+* Resumo das medições;
+* Comparação com o período anterior;
+* Registros fora das faixas configuradas;
+* Tratamento informado;
+* Alterações no tratamento;
+* Sintomas;
+* Acontecimentos relevantes;
+* Exames realizados;
+* Dúvidas registradas pelo paciente ou cuidador;
+* Dificuldades relatadas;
+* Acesso à caderneta completa;
+
+O médico deve conseguir consultar os dados originais sempre que necessário.
+
+32. Configuração individualizada pelo médico
+
+O médico poderá definir:
+
+* Tipo de diabetes;
+* Parâmetros de acompanhamento;
+* Momentos de medição;
+* Frequência;
+* Faixas glicêmicas individualizadas por contexto;
+* Orientações previamente validadas;
+* Tratamento de referência;
+* Informações que deseja receber;
+* Indicadores que deseja visualizar;
+* Regras objetivas de destaque;
+* Participação de cuidadores autorizados;
+
+Nem todos os pacientes precisam utilizar as mesmas funcionalidades.
+
+⸻
+
+PARTE IV — RECURSOS TRANSVERSAIS
+
+33. Acessibilidade
+
+Requisitos fundamentais:
+
+* Letras grandes;
+* Alto contraste;
+* Botões grandes;
+* Poucos elementos por tela;
+* Ícones consistentes;
+* Fotografias;
+* Desenhos;
+* Gráficos simples;
+* Áudio opcional;
+* Navegação por toque;
+* Pouca necessidade de digitação;
+* Linguagem cotidiana;
+* Ausência de textos explicativos extensos;
+* Compatibilidade com leitores de tela;
+* Possibilidade de ampliação;
+* Não depender exclusivamente de cores;
+* Evitar gestos escondidos;
+* Evitar excesso de menus;
+
+Avaliar a experiência considerando pacientes com baixa visão, analfabetismo, baixa familiaridade tecnológica e limitações motoras.
+
+34. Perfis de acesso
+
+Paciente:
+
+* Visualização simplificada;
+* Compreensão visual;
+* Registro, quando possuir autonomia;
+* Acesso às próprias informações;
+
+Cuidador:
+
+* Registro de dados;
+* Organização do tratamento;
+* Controle de medicamentos e insumos;
+* Pendências;
+* Consultas e exames;
+* Acesso às informações autorizadas;
+
+Médico:
+
+* Configuração do acompanhamento;
+* Visualização clínica;
+* Indicadores;
+* Registros originais;
+* Preparação das consultas;
+
+Possibilidade de mais de um cuidador autorizado, com identificação de quem realizou cada registro.
+
+Não utilizar compartilhamento de senhas como mecanismo de acesso familiar.
+
+35. Lembretes e notificações
+
+Avaliar notificações para:
+
+* Medição da glicemia;
+* Medicamentos;
+* Insulina;
+* Estoque baixo;
+* Reposição de insumos;
+* Renovação de receitas;
+* Retiradas;
+* Consultas;
+* Exames;
+* Retornos;
+* Pendências administrativas;
+
+Os lembretes devem ser configuráveis.
+
+Diferenciar lembretes operacionais de alertas clínicos.
+
+Não criar expectativa de monitoramento médico permanente ou atendimento automático de emergências.
+
+36. Integrações futuras
+
+Avaliar viabilidade de:
+
+* Glicosímetros Bluetooth;
+* Sensores contínuos de glicose;
+* Apple Health;
+* Health Connect;
+* Importação CSV;
+* Importação de relatórios PDF;
+* Fotografia de cadernetas físicas;
+* Fotografia de visores de glicosímetros;
+* Google Agenda;
+* Sistemas médicos;
+* WhatsApp oficial;
+
+Nenhuma integração deve ser considerada obrigatória para o funcionamento inicial.
+
+37. Inteligência artificial
+
+Avaliar aplicações que reduzam o trabalho de registro e organização:
+
+* Extração de valores de fotografias;
+* Digitalização de cadernetas;
+* Extração de resultados laboratoriais;
+* Transcrição de observações faladas;
+* Organização de acontecimentos;
+* Preparação de resumos para consulta;
+* Organização de documentos;
+
+Dados clínicos extraídos devem passar por confirmação humana antes de serem considerados validados.
+
+A IA não deverá diagnosticar, recomendar doses, modificar tratamentos ou estabelecer conclusões clínicas automaticamente.
+
+38. Arquitetura e segurança
+
+O aplicativo deverá fazer parte do ecossistema O Meu Paciente.
+
+Premissas:
+
+* Arquitetura única;
+* Banco multi-tenant por ambiente;
+* Módulos configuráveis;
+* Separação de dados por clínica e profissional;
+* Autenticação;
+* Permissões por perfil;
+* Row Level Security;
+* Armazenamento privado;
+* Auditoria;
+* Histórico de alterações;
+* Proteção de dados sensíveis;
+* Autorização de cuidadores;
+* Revogação de acessos;
+* Segurança na sincronização offline;
+* Adequação à LGPD;
+
+O Minha Casa é uma referência funcional, mas não devemos assumir que sua arquitetura técnica é adequada para dados compartilhados entre pacientes e profissionais de saúde.
+
+Avaliar também os limites regulatórios aplicáveis a funcionalidades clínicas e softwares de saúde.
+
+⸻
+
+PARTE V — REFERÊNCIAS DE MERCADO
+
+Aplicativos e plataformas que devem ser considerados no benchmarking:
+
+* mySugr;
+* Glic;
+* Glooko;
+* OneTouch Reveal;
+* Diabetes:M;
+* Tidepool;
+* Glucose Buddy;
+* ForMyGluco;
+* GlicCare;
+
+Avaliar especialmente a experiência de pacientes idosos, cuidadores, monitoramento domiciliar e visualização clínica.
+
+⸻
+
+PARTE VI — SOLICITAÇÃO DE ANÁLISE AO GOOGLE AI STUDIO
+
+Quero que você atue como especialista em desenvolvimento de produtos digitais, UX, acessibilidade, saúde digital e organização de informações clínicas.
+
+Não quero que desenvolva o aplicativo neste momento.
+
+Quero uma avaliação crítica e independente deste planejamento.
+
+Considere todas as funcionalidades apresentadas como possibilidades a serem avaliadas, e não como requisitos obrigatórios.
+
+Responda às seguintes questões:
+
+1. O conceito do aplicativo é consistente?
+2. Existe um diferencial real em relação aos aplicativos disponíveis?
+3. Quais necessidades do paciente não estamos atendendo?
+4. Quais necessidades do cuidador não estamos atendendo?
+5. Quais informações adicionais poderiam ser úteis para o endocrinologista?
+6. Quais recursos apresentados são desnecessários?
+7. Quais funcionalidades poderiam tornar o aplicativo excessivamente complexo?
+8. Como ajudar uma paciente idosa que não sabe ler a compreender seus próprios dados de saúde?
+9. Quais representações visuais seriam mais adequadas para essa paciente?
+10. Como tornar o registro extremamente rápido para o cuidador?
+11. Como organizar as informações para que o médico consiga analisar o acompanhamento em poucos minutos?
+12. Como evitar excesso de gráficos, indicadores e informações?
+13. Quais aplicativos, plataformas ou projetos internacionais deveríamos estudar?
+14. Quais recursos de acessibilidade estão faltando?
+15. Como estruturar o acesso de familiares e cuidadores?
+16. Quais riscos clínicos, técnicos, operacionais e regulatórios precisam ser considerados?
+17. Como evitar duplicidade entre o Minha Casa e o O Meu Paciente?
+18. Quais recursos de inteligência artificial seriam realmente úteis?
+19. Quais recursos poderiam representar riscos ao paciente?
+20. Qual deveria ser o conjunto mínimo de funcionalidades da primeira versão?
+21. Como organizar as funcionalidades em fases de desenvolvimento?
+22. Como tornar essa infraestrutura reutilizável para outras doenças crônicas?
+23. Como testar a compreensão visual do aplicativo com idosos e pessoas que não sabem ler?
+24. O que faria um médico considerar esse aplicativo útil e estar disposto a pagar por ele?
+25. O que faria um cuidador continuar utilizando o aplicativo diariamente?
+
+Apresente também:
+
+* Mapa completo das funcionalidades recomendadas;
+* Arquitetura da informação para paciente, cuidador e médico;
+* Estrutura de navegação;
+* Jornada dos três usuários;
+* Sugestão de visualizações;
+* Recursos essenciais;
+* Recursos diferenciais;
+* Recursos futuros;
+* Recursos que recomenda descartar;
+* Proposta de MVP;
+* Roadmap de desenvolvimento;
+* Riscos e limitações;
+* Sugestões que ainda não foram consideradas neste documento;
+
+Não concorde automaticamente com as propostas apresentadas. Questione as ideias, identifique problemas e sugira soluções melhores.
+
+Priorize utilidade real, simplicidade, acessibilidade e segurança.
+
+O objetivo final é criar um aplicativo que ajude o paciente a compreender visualmente sua condição, facilite a vida de quem cuida dele e ofereça ao médico informações úteis para acompanhar o tratamento.
+
+Neste momento, não gere código nem implemente o aplicativo. Quero exclusivamente a análise estratégica e funcional do produto.
+
+Minha principal preocupação para essa avaliação
+
+Estamos reunindo funcionalidades de três categorias diferentes:
+
+Acompanhamento clínico
+
+Glicemia, insulina, sintomas, exames e evolução.
+
+Compreensão do paciente
+
+Desenhos, símbolos, fotografias, áudio e gráficos.
+
+Gestão do cuidado
+
+Estoque, medicamentos, receitas, retiradas e consultas.
+
+As duas primeiras são fundamentais para o O Meu Paciente. A terceira acrescenta muito valor para o cuidador, mas também pode fazer o projeto crescer excessivamente e duplicar o Minha Casa.
+
+Quero especialmente que o AI Studio questione essa divisão e nos ajude a identificar até onde vale avançar.
+
+Esse documento representa o planejamento amplo das possibilidades do produto, não a aprovação de todas as funcionalidades nem uma alteração do MVP atual do O Meu Paciente.

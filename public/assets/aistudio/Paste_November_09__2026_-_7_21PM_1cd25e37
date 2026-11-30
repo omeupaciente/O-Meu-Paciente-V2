@@ -1,0 +1,1866 @@
+COMANDO — CORREÇÃO DO TÍTULO DAS TELAS E LOGO DO MÉDICO
+Redigido em 09/11/2026.
+
+CONTEXTO
+Comparação com o canvas aprovado do formulário encontrou dois defeitos:
+
+1. Nas telas sem título próprio, o título sumia quando o paciente respondia e
+   apareciam perguntas de detalhe. A regra correta, igual à da referência, é:
+   tela sem título usa SEMPRE a primeira pergunta como título, não "a única visível";
+2. O espaçamento entre perguntas era 40 px em tudo. O correto é 24 px depois do
+   título quando a pergunta é o título, 26 px na primeira pergunta rotulada e
+   40 px nas seguintes.
+
+Também falta o arquivo do logo do Dr. Rodrigo na versão toda branca, usado no
+cabeçalho do formulário.
+
+REGRAS INVIOLÁVEIS
+- Substituir e criar os arquivos com o conteúdo EXATO fornecido abaixo
+- Não alterar nenhum caractere, nenhum acento, nenhuma medida em pixel
+- Não converter os estilos em linha para classes do Tailwind
+- Não mexer em nenhum outro arquivo
+- Relatório: caminho completo + wc -l + primeira linha + FEITO/NÃO FEITO
+
+---
+
+TAREFA 1 — CRIAR public/brand/dr-rodrigo-branco.svg
+
+Arquivo novo. Criar a pasta public/brand/ se não existir.
+
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Logo Dr. Rodrigo Ziliotto - versao TODA BRANCA, para o cabecalho do formulario do paciente.
+     Regra em design-e-layout.md, secao 3: o logo do medico aparece sempre todo branco.
+     Gerado de claude/logo-dr-rodrigo.svg trocando o simbolo (#C9A47C) e o nome (#FBFDEF) por #FFFFFF. -->
+<svg width="1920" height="219.35" viewBox="0 0 1920 219.35" xmlns="http://www.w3.org/2000/svg"><g fill="#FFFFFF"><g><path d="M208.29,196.78v22.57h-25.21c-6.13,0-11.87-3.02-15.31-8.09l-70.26-102.95h39.31c21.48,0,38.98-17.48,38.98-38.96v-2.61c0-22.96-18.67-41.63-41.63-41.63H0V0h134.19c37.4,0,66.72,28.2,66.72,64.17v5.17c0,29.82-20.36,54.81-50.7,62.13l-1.34.31,42.86,62.88c.9,1.34,2.44,2.15,4.03,2.15h12.51Z"/><path d="M116.65,198.32v21.04H0v-25.07h78.59L0,79.05v-24.86h111.48v25.11H35.48l81.17,119.01Z"/></g><g><path d="M291.46,39.15v141.09h44.69c43.99,0,71.31-27.07,71.31-70.72s-27.3-70.35-71.31-70.35h-44.69ZM334.74,160.63h-20.88V58.84h20.88c31.03,0,49.51,18.94,49.51,50.7s-18.46,51.12-49.51,51.12Z"/><path d="M452.37,137.11v43.09h-21.79v-89.35c0-2.04-.85-2.92-2.92-2.92h-9.41v-10.89h19.42c9.51,0,14.18,4.25,14.18,12.99v5.97s9.2-20.11,29.93-20.11h6.51v21.63s-35.87-5.97-35.87,39.5Z"/><path d="M501.45,182.6c7.3,0,13.18-5.92,13.18-13.18s-5.92-13.18-13.18-13.18-13.18,5.92-13.18,13.18,5.92,13.18,13.18,13.18Z"/><path d="M653.93,163.32c-4.61,0-6.94-.5-8.55-3.86l-16.66-35.68c-1.36-2.56-2.98-4.26-4.26-5.32,10.24-3.53,23.42-15.47,23.42-37.33,0-25.44-16.81-41.92-42.76-41.92h-60.25v140.95h22.42v-54.91h27.89c7.01,0,9.14.67,12.41,6.7l18.83,37.21c4.78,9.57,9.28,11.01,20.48,11.01h10.97v-16.89h-3.94ZM602.58,105.55h-35.31v-46.68h35.68c13.93,0,21.96,8.38,21.96,23.02s-8.38,23.65-22.3,23.65Z"/><path d="M719.27,75.96c-30.49,0-53.47,22.86-53.47,53.14s22.98,53.54,53.47,53.54,53.64-23.03,53.64-53.54-23.07-53.14-53.64-53.14ZM719.27,163.37c-18.12,0-31.78-14.74-31.78-34.29s13.66-33.87,31.78-33.87,31.95,14.56,31.95,33.87-13.76,34.29-31.95,34.29Z"/><path d="M883.91,163.33c-2.77,0-2.82-2.75-2.82-2.96V53.06c0-9.64-4.34-13.91-13.93-13.91h-20.19v10.84h9.41c2.04,0,2.92.83,2.92,2.9v35.37c-3.96-4.78-12.79-12.28-29.24-12.28-27.66,0-46.28,21.48-46.28,53.39s18.12,53.29,45.11,53.29c17.66,0,27.2-9.34,31.28-14.83v.54c0,5.46,2.38,11.89,13.58,11.89h17.12v-16.91h-6.95ZM832.66,163.33c-15.95,0-26.63-13.54-26.63-34.04,0-.25.06-34.02,26.99-34.02s26.82,33.85,26.82,33.85c0,22.44-11.22,34.23-27.16,34.23Z"/><path d="M933.5,137.11v43.09h-21.8v-89.35c0-2.04-.85-2.92-2.92-2.92h-9.41v-10.89h19.42c9.51,0,14.18,4.25,14.18,12.99v5.97s9.2-20.11,29.93-20.11h6.51v21.63s-35.87-5.97-35.87,39.5Z"/><path d="M1012.69,180.26h-21.63v-89.37c0-2.09-.86-2.92-2.92-2.92h-5.38v-10.89h15.98c9.59,0,13.93,4.4,13.93,14.04v89.14Z"/><path d="M1001.85,65.55c7.3,0,13.18-5.92,13.18-13.18s-5.92-13.18-13.18-13.18-13.18,5.92-13.18,13.18,5.92,13.18,13.18,13.18Z"/><path d="M1122,77.08c-7.61,0-11.97,4.94-12.31,11.66h-.08c-3.75-4.78-12.72-12.79-30.78-12.79-27.24,0-44.92,20.02-44.92,50.97s18.79,52.14,45.68,52.14c12.49,0,21.77-3.96,28.24-12.06v8.53c0,22.8-18.75,24.17-29.93,24.17-14.35,0-27.72-7.24-27.72-7.24l-7.61,17.94s17.25,8.97,35.73,8.97c24.84,0,51.37-10.18,51.37-44.61v-84.28c0-2.09,1.59-2.52,2.9-2.52h7.42v-10.89h-18.02ZM1082.58,159.8c-20.86,0-26.42-19.31-26.42-32.97s5.76-31.6,26.42-31.6,25.8,13.97,25.8,31.6c0,13.97-4.94,32.97-25.8,32.97Z"/><path d="M1201.4,75.96c-30.49,0-53.47,22.86-53.47,53.14s22.98,53.54,53.47,53.54,53.66-23.03,53.66-53.54-23.07-53.14-53.66-53.14ZM1201.4,163.37c-18.12,0-31.78-14.74-31.78-34.29s13.66-33.87,31.78-33.87,31.95,14.56,31.95,33.87-13.76,34.29-31.95,34.29Z"/><path d="M1394.84,149.39v16.98c0,9.62-4.26,13.89-13.89,13.89h-94.46v-14.72l68.49-96.44c3.38-4.73,6.59-8.36,8.53-10.57-1.77.15-4.26.29-7.45.29h-48.09c-2.09,0-3,.9-3,2.98v8.16h-16.91v-16.96c0-9.62,4.26-13.89,13.89-13.89h90.16v14.5l-68.66,96.65c-3.27,4.73-6.45,8.47-8.4,10.62,1.73-.08,4.21-.17,7.32-.17h52.62c2.02,0,2.98-.98,2.98-2.98v-8.36h16.91Z"/><path d="M1437.3,180.26h-21.65v-89.37c0-2.09-.85-2.92-2.92-2.92h-5.38v-10.89h15.98c9.59,0,13.93,4.4,13.93,14.04v89.14Z"/><path d="M1426.5,65.55c7.28,0,13.18-5.92,13.18-13.18s-5.92-13.18-13.18-13.18-13.18,5.92-13.18,13.18,5.92,13.18,13.18,13.18Z"/><path d="M1487.63,180.2h-21.63V53c0-2.09-.85-2.92-2.92-2.92h-5.38v-10.89h15.98c9.59,0,13.93,4.4,13.93,14.04v126.99Z"/><path d="M1540.1,180.26h-21.65v-89.37c0-2.09-.85-2.92-2.92-2.92h-5.38v-10.89h15.98c9.59,0,13.93,4.4,13.93,14.04v89.14Z"/><path d="M1529.3,65.55c7.28,0,13.18-5.92,13.18-13.18s-5.92-13.18-13.18-13.18-13.18,5.92-13.18,13.18,5.92,13.18,13.18,13.18Z"/><path d="M1612.87,75.96c-30.49,0-53.47,22.86-53.47,53.14s22.98,53.54,53.47,53.54,53.64-23.03,53.64-53.54-23.05-53.14-53.64-53.14ZM1612.87,163.37c-18.12,0-31.78-14.74-31.78-34.27s13.66-33.87,31.78-33.87,31.95,14.56,31.95,33.87-13.76,34.27-31.95,34.27Z"/><path d="M1733.77,92.58v-15.54h-23.65v-24.74h-21.84v24.74h-12.93v15.54h12.93v59.52c0,15.52,12.56,28.09,28.13,28.09h17.42v-16.85h-13.58c-5.59,0-10.11-7.32-10.11-12.87v-57.85h23.65Z"/><path d="M1802.14,92.58v-15.54h-23.65v-24.74h-21.84v24.74h-12.93v15.54h12.93v59.52c0,15.52,12.56,28.09,28.13,28.09h17.42v-16.85h-13.58c-5.59,0-10.11-7.32-10.11-12.87v-57.85h23.65Z"/><path d="M1866.36,75.96c-30.49,0-53.47,22.86-53.47,53.14s22.98,53.54,53.47,53.54,53.64-23.03,53.64-53.54-23.05-53.14-53.64-53.14ZM1866.36,163.37c-18.12,0-31.78-14.74-31.78-34.27s13.66-33.87,31.78-33.87,31.95,14.56,31.95,33.87-13.76,34.27-31.95,34.27Z"/></g></g></svg>
+
+---
+
+TAREFA 2 — SUBSTITUIR src/components/patient/FormRenderer.tsx
+
+Substituir o conteúdo COMPLETO do arquivo pelo texto abaixo.
+
+import React, { useState, useRef, useEffect } from 'react';
+
+// Renderizador do formulário do paciente.
+// Segue design-e-layout.md, seção 4 (APROVADO em 09/10/2026).
+// Medidas em pixel vêm de lá; não alterar sem atualizar o documento.
+
+// ---- Tipos ----
+
+type QuestionType =
+  | 'text' | 'textarea' | 'date_text' | 'phone'
+  | 'city_uf' | 'yes_no' | 'single' | 'segmented'
+  | 'chips' | 'scale_5' | 'upload' | 'note';
+
+interface ShowIf {
+  question: string;
+  equals: string;
+}
+
+interface OptionDetails {
+  key: string;
+  type: string;
+  label: string;
+  placeholder?: string;
+}
+
+interface QuestionOption {
+  label: string;
+  details?: OptionDetails;
+  exclusive?: boolean;
+  separate?: boolean;
+  show_if?: ShowIf;
+}
+
+interface Question {
+  key: string;
+  type: QuestionType;
+  label?: string;
+  placeholder?: string;
+  help?: string;
+  options?: (string | QuestionOption)[];
+  show_if?: ShowIf;
+  autocomplete?: string;
+  uf_key?: string;
+  cta?: string;
+  category?: string;
+  text?: string;
+  optional?: boolean;
+}
+
+interface Screen {
+  id: string;
+  stage: string;
+  title?: string;
+  questions: Question[];
+  final?: boolean;
+}
+
+interface Stage {
+  id: string;
+  title: string;
+}
+
+interface FormConfig {
+  specialty: string;
+  intro: string;
+  theme?: string;
+  stages: Stage[];
+  screens: Screen[];
+  closing: {
+    consent_text: string;
+    submit_label: string;
+  };
+}
+
+export interface DoctorInfo {
+  display_name: string;
+  logo_path?: string | null;
+}
+
+interface ArquivoEnviado {
+  name: string;
+  path: string;
+  size: number;
+}
+
+export interface FormRendererProps {
+  formConfig: FormConfig;
+  doctor: DoctorInfo;
+  invitationId: string;
+  initialAnswers: Record<string, unknown>;
+  initialScreen: number;
+  onComplete: (
+    answers: Record<string, unknown>,
+    filledBy: string,
+    filledByName: string,
+    filledByRelation: string
+  ) => Promise<void>;
+  onSaveDraft: (answers: Record<string, unknown>, screenIndex: number) => Promise<void>;
+}
+
+// ---- Tokens (design-e-layout.md, seção 2) ----
+
+export const COR = {
+  fundo: '#F3F2EE',
+  superficie: '#FBFBF9',
+  borda: '#E0DFDA',
+  neutroApoio: '#EBEAE5',
+  contornoCampo: '#7F8C91',
+  texto: '#172A30',
+  textoSecundario: '#586870',
+  foco: '#2A6478',
+  concluido: '#3B5C51',
+  critico: '#A3302B',
+};
+
+// Tema do formulário: só cinco cores mudam, e só nos pilotos.
+export interface Tema {
+  principal: string;
+  titulo: string;
+  subtitulo: string;
+  progresso: string;
+  traco: string;
+}
+
+export const TEMAS: Record<string, Tema> = {
+  'dr-rodrigo': {
+    principal: '#0D231A',
+    titulo: '#0D231A',
+    subtitulo: '#C9A47C',
+    progresso: '#1B382C',
+    traco: '#C9A47C',
+  },
+};
+
+export const TEMA_PADRAO: Tema = {
+  principal: '#0F3A45',
+  titulo: '#0F3A45',
+  subtitulo: '#9DB2A9',
+  progresso: '#7B4A37',
+  traco: '#7B4A37',
+};
+
+export const FONTE_TITULO = "'Plus Jakarta Sans', system-ui, sans-serif";
+export const FONTE_CORPO = "'DM Sans', system-ui, sans-serif";
+
+const UF_OPTIONS = [
+  'AC','AL','AP','AM','BA','CE','DF','ES','GO',
+  'MA','MT','MS','MG','PA','PB','PR','PE','PI',
+  'RJ','RN','RS','RO','RR','SC','SP','SE','TO',
+];
+
+// ---- Auxiliares ----
+
+function normalizeOption(opt: string | QuestionOption): QuestionOption {
+  return typeof opt === 'string' ? { label: opt } : opt;
+}
+
+function condicaoAtendida(
+  condition: ShowIf | undefined,
+  answers: Record<string, unknown>
+): boolean {
+  if (!condition) return true;
+  const val = answers[condition.question];
+  if (Array.isArray(val)) return val.includes(condition.equals);
+  return val === condition.equals;
+}
+
+function mascaraTelefone(value: string): string {
+  const d = value.replace(/\D/g, '').slice(0, 11);
+  if (d.length <= 10) {
+    return d.replace(/^(\d{2})(\d)/, '($1) $2').replace(/(\d{4})(\d)/, '$1-$2');
+  }
+  return d.replace(/^(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2');
+}
+
+// Data inválida só avisa, nunca bloqueia (design-e-layout.md 4.4).
+function avisoData(value: string): string | null {
+  if (!value || value.length < 10) return null;
+  const m = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  const AVISO = 'Confira a data: use dia, mês e ano, como 05/03/1968.';
+  if (!m) return AVISO;
+  const dia = Number(m[1]);
+  const mes = Number(m[2]);
+  const ano = Number(m[3]);
+  if (mes < 1 || mes > 12 || dia < 1 || ano < 1900) return AVISO;
+  const d = new Date(ano, mes - 1, dia);
+  if (d.getDate() !== dia || d.getMonth() !== mes - 1 || d.getFullYear() !== ano) {
+    return AVISO;
+  }
+  return null;
+}
+
+function tamanhoLegivel(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+// ---- Campos ----
+
+const estiloCampo: React.CSSProperties = {
+  width: '100%',
+  minHeight: 58,
+  padding: '0 16px',
+  borderRadius: 12,
+  border: `1.5px solid ${COR.contornoCampo}`,
+  background: COR.superficie,
+  color: COR.texto,
+  fontFamily: FONTE_CORPO,
+  fontSize: 17,
+  outline: 'none',
+};
+
+function CampoTexto({
+  q,
+  value,
+  onChange,
+  inputMode,
+  onBlur,
+}: {
+  q: Question;
+  value: string;
+  onChange: (v: string) => void;
+  inputMode?: 'text' | 'numeric' | 'tel';
+  onBlur?: () => void;
+}) {
+  const [focado, setFocado] = useState(false);
+  return (
+    <input
+      type="text"
+      id={q.key}
+      inputMode={inputMode}
+      autoComplete={q.autocomplete}
+      placeholder={q.placeholder}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onFocus={() => setFocado(true)}
+      onBlur={() => { setFocado(false); onBlur?.(); }}
+      style={{
+        ...estiloCampo,
+        borderColor: focado ? COR.foco : COR.contornoCampo,
+        boxShadow: focado ? `0 0 0 3px ${COR.foco}40` : 'none',
+      }}
+    />
+  );
+}
+
+function AreaTexto({
+  q,
+  value,
+  onChange,
+}: {
+  q: Question;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const [focado, setFocado] = useState(false);
+  return (
+    <textarea
+      id={q.key}
+      placeholder={q.placeholder}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onFocus={() => setFocado(true)}
+      onBlur={() => setFocado(false)}
+      style={{
+        ...estiloCampo,
+        minHeight: 104,
+        padding: '16px',
+        resize: 'vertical',
+        lineHeight: 1.5,
+        borderColor: focado ? COR.foco : COR.contornoCampo,
+        boxShadow: focado ? `0 0 0 3px ${COR.foco}40` : 'none',
+      }}
+    />
+  );
+}
+
+function CampoData({
+  q,
+  value,
+  onChange,
+}: {
+  q: Question;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  const aoDigitar = (bruto: string) => {
+    let v = bruto.replace(/\D/g, '').slice(0, 8);
+    if (v.length > 4) v = `${v.slice(0, 2)}/${v.slice(2, 4)}/${v.slice(4)}`;
+    else if (v.length > 2) v = `${v.slice(0, 2)}/${v.slice(2)}`;
+    onChange(v);
+    setAviso(avisoData(v));
+  };
+
+  return (
+    <>
+      <CampoTexto
+        q={{ ...q, placeholder: q.placeholder || 'DD/MM/AAAA' }}
+        value={value}
+        onChange={aoDigitar}
+        inputMode="numeric"
+      />
+      {aviso && (
+        <p
+          role="alert"
+          style={{
+            marginTop: 8,
+            fontFamily: FONTE_CORPO,
+            fontSize: 15,
+            color: COR.critico,
+            display: 'flex',
+            gap: 6,
+            alignItems: 'flex-start',
+          }}
+        >
+          <span aria-hidden="true">⚠</span>
+          <span>{aviso}</span>
+        </p>
+      )}
+    </>
+  );
+}
+
+function CampoCidadeUf({
+  q,
+  cidade,
+  uf,
+  onCidade,
+  onUf,
+}: {
+  q: Question;
+  cidade: string;
+  uf: string;
+  onCidade: (v: string) => void;
+  onUf: (v: string) => void;
+}) {
+  return (
+    <div style={{ display: 'flex', gap: 10 }}>
+      <div style={{ flex: 1 }}>
+        <CampoTexto
+          q={{ ...q, placeholder: q.placeholder || 'Cidade' }}
+          value={cidade}
+          onChange={onCidade}
+        />
+      </div>
+      <select
+        aria-label="Estado"
+        value={uf}
+        onChange={(e) => onUf(e.target.value)}
+        style={{
+          ...estiloCampo,
+          width: 104,
+          flex: 'none',
+          color: uf ? COR.texto : COR.textoSecundario,
+          appearance: 'auto',
+        }}
+      >
+        <option value="">UF</option>
+        {UF_OPTIONS.map((u) => (
+          <option key={u} value={u}>{u}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+function CampoDetalhe({
+  details,
+  value,
+  onChange,
+}: {
+  details: OptionDetails;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  // Mesmo nível da opção, sem caixa dentro de caixa (4.4).
+  return (
+    <div style={{ marginTop: 24 }}>
+      <label
+        htmlFor={details.key}
+        style={{
+          display: 'block',
+          marginBottom: 12,
+          fontFamily: FONTE_CORPO,
+          fontSize: 17,
+          fontWeight: 500,
+          lineHeight: 1.4,
+          color: COR.texto,
+        }}
+      >
+        {details.label}
+      </label>
+      {details.type === 'textarea' ? (
+        <AreaTexto
+          q={{ key: details.key, type: 'textarea', placeholder: details.placeholder }}
+          value={value}
+          onChange={onChange}
+        />
+      ) : (
+        <CampoTexto
+          q={{ key: details.key, type: 'text', placeholder: details.placeholder }}
+          value={value}
+          onChange={onChange}
+        />
+      )}
+    </div>
+  );
+}
+
+// ---- Opções ----
+
+function BotoesBinarios({
+  q,
+  answers,
+  atualizar,
+  tema,
+}: {
+  q: Question;
+  answers: Record<string, unknown>;
+  atualizar: (key: string, value: unknown) => void;
+  tema: Tema;
+}) {
+  const opts = (q.options || []).map(normalizeOption);
+  const marcado = answers[q.key] as string | undefined;
+
+  return (
+    <>
+      <div role="radiogroup" aria-labelledby={`rot-${q.key}`} style={{ display: 'flex', gap: 12 }}>
+        {opts.map((opt) => {
+          const sel = marcado === opt.label;
+          return (
+            <button
+              key={opt.label}
+              type="button"
+              role="radio"
+              aria-checked={sel}
+              onClick={() => atualizar(q.key, opt.label)}
+              style={{
+                flex: 1,
+                height: 58,
+                borderRadius: 12,
+                border: sel ? `1.5px solid ${tema.principal}` : `1.5px solid ${COR.contornoCampo}`,
+                background: sel ? tema.principal : COR.superficie,
+                color: sel ? '#FFFFFF' : COR.texto,
+                fontFamily: FONTE_CORPO,
+                fontSize: 17,
+                fontWeight: sel ? 600 : 400,
+                cursor: 'pointer',
+              }}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+      {opts.map((opt) =>
+        marcado === opt.label && opt.details ? (
+          <CampoDetalhe
+            key={opt.details.key}
+            details={opt.details}
+            value={(answers[opt.details.key] as string) || ''}
+            onChange={(v) => atualizar(opt.details!.key, v)}
+          />
+        ) : null
+      )}
+    </>
+  );
+}
+
+function Cartoes({
+  q,
+  answers,
+  atualizar,
+  tema,
+}: {
+  q: Question;
+  answers: Record<string, unknown>;
+  atualizar: (key: string, value: unknown) => void;
+  tema: Tema;
+}) {
+  const opts = (q.options || []).map(normalizeOption);
+  const marcado = answers[q.key] as string | undefined;
+
+  return (
+    <div role="radiogroup" aria-labelledby={`rot-${q.key}`} style={{ display: 'grid', gap: 10 }}>
+      {opts.map((opt) => {
+        const sel = marcado === opt.label;
+        return (
+          <div key={opt.label}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={sel}
+              onClick={() => atualizar(q.key, opt.label)}
+              style={{
+                width: '100%',
+                minHeight: 58,
+                padding: '12px 16px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                textAlign: 'left',
+                borderRadius: 12,
+                border: sel
+                  ? `2px solid ${tema.principal}`
+                  : `1.5px solid ${COR.contornoCampo}`,
+                background: COR.superficie,
+                color: COR.texto,
+                fontFamily: FONTE_CORPO,
+                fontSize: 17,
+                cursor: 'pointer',
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 22,
+                  height: 22,
+                  flex: 'none',
+                  borderRadius: '50%',
+                  border: sel ? `7px solid ${tema.principal}` : `1.5px solid ${COR.contornoCampo}`,
+                  background: COR.superficie,
+                }}
+              />
+              <span>{opt.label}</span>
+            </button>
+            {sel && opt.details && (
+              <CampoDetalhe
+                details={opt.details}
+                value={(answers[opt.details.key] as string) || ''}
+                onChange={(v) => atualizar(opt.details!.key, v)}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function BotoesLadoALado({
+  q,
+  value,
+  onChange,
+  tema,
+}: {
+  q: Question;
+  value: string;
+  onChange: (v: string) => void;
+  tema: Tema;
+}) {
+  const opts = (q.options || []).map(normalizeOption);
+  return (
+    <div
+      role="radiogroup"
+      aria-labelledby={`rot-${q.key}`}
+      style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}
+    >
+      {opts.map((opt) => {
+        const sel = value === opt.label;
+        return (
+          <button
+            key={opt.label}
+            type="button"
+            role="radio"
+            aria-checked={sel}
+            onClick={() => onChange(opt.label)}
+            style={{
+              flex: '1 1 80px',
+              minWidth: 80,
+              height: 64,
+              borderRadius: 12,
+              border: sel ? `1.5px solid ${tema.principal}` : `1.5px solid ${COR.contornoCampo}`,
+              background: sel ? tema.principal : COR.superficie,
+              color: sel ? '#FFFFFF' : COR.texto,
+              fontFamily: FONTE_CORPO,
+              fontSize: 17,
+              fontWeight: sel ? 600 : 400,
+              cursor: 'pointer',
+            }}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Pilulas({
+  q,
+  answers,
+  atualizar,
+  tema,
+}: {
+  q: Question;
+  answers: Record<string, unknown>;
+  atualizar: (key: string, value: unknown) => void;
+  tema: Tema;
+}) {
+  const marcadas = (answers[q.key] as string[]) || [];
+  const opts = (q.options || [])
+    .map(normalizeOption)
+    .filter((opt) => condicaoAtendida(opt.show_if, answers));
+
+  const alternar = (opt: QuestionOption) => {
+    if (opt.exclusive) {
+      atualizar(q.key, marcadas.includes(opt.label) ? [] : [opt.label]);
+      return;
+    }
+    let proximo: string[];
+    if (marcadas.includes(opt.label)) {
+      proximo = marcadas.filter((v) => v !== opt.label);
+    } else {
+      proximo = [
+        ...marcadas.filter((v) => {
+          const existente = opts.find((o) => o.label === v);
+          return existente && !existente.exclusive;
+        }),
+        opt.label,
+      ];
+    }
+    atualizar(q.key, proximo);
+  };
+
+  const comuns = opts.filter((o) => !o.separate);
+  const separadas = opts.filter((o) => o.separate);
+
+  const pilula = (opt: QuestionOption) => {
+    const sel = marcadas.includes(opt.label);
+    return (
+      <button
+        key={opt.label}
+        type="button"
+        aria-pressed={sel}
+        onClick={() => alternar(opt)}
+        style={{
+          minHeight: 50,
+          padding: '10px 18px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 8,
+          borderRadius: 999,
+          border: sel ? `1.5px solid ${tema.principal}` : `1.5px solid ${COR.contornoCampo}`,
+          background: sel ? tema.principal : COR.superficie,
+          color: sel ? '#FFFFFF' : COR.texto,
+          fontFamily: FONTE_CORPO,
+          fontSize: 17,
+          fontWeight: sel ? 600 : 400,
+          cursor: 'pointer',
+        }}
+      >
+        {sel && (
+          <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>✓</span>
+        )}
+        {opt.label}
+      </button>
+    );
+  };
+
+  return (
+    <div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>{comuns.map(pilula)}</div>
+      {separadas.length > 0 && (
+        <div
+          style={{
+            marginTop: 18,
+            paddingTop: 18,
+            borderTop: `1px solid ${COR.borda}`,
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 10,
+          }}
+        >
+          {separadas.map(pilula)}
+        </div>
+      )}
+      {opts.map((opt) =>
+        marcadas.includes(opt.label) && opt.details ? (
+          <CampoDetalhe
+            key={opt.details.key}
+            details={opt.details}
+            value={(answers[opt.details.key] as string) || ''}
+            onChange={(v) => atualizar(opt.details!.key, v)}
+          />
+        ) : null
+      )}
+    </div>
+  );
+}
+
+function Escala5({
+  q,
+  value,
+  onChange,
+  tema,
+}: {
+  q: Question;
+  value: string;
+  onChange: (v: string) => void;
+  tema: Tema;
+}) {
+  const opts = (q.options || []) as string[];
+  return (
+    <div
+      role="radiogroup"
+      aria-labelledby={`rot-${q.key}`}
+      style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', gap: 4 }}
+    >
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: 24,
+          left: 24,
+          right: 24,
+          height: 1.5,
+          background: COR.borda,
+        }}
+      />
+      {opts.map((opt, i) => {
+        const sel = value === opt;
+        return (
+          <button
+            key={opt}
+            type="button"
+            role="radio"
+            aria-checked={sel}
+            aria-label={`${i + 1} — ${opt}`}
+            onClick={() => onChange(opt)}
+            style={{
+              position: 'relative',
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 8,
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              cursor: 'pointer',
+            }}
+          >
+            <span
+              style={{
+                width: 48,
+                height: 48,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: '50%',
+                border: sel ? `1.5px solid ${tema.principal}` : `1.5px solid ${COR.contornoCampo}`,
+                background: sel ? tema.principal : COR.superficie,
+                color: sel ? '#FFFFFF' : COR.texto,
+                fontFamily: FONTE_CORPO,
+                fontSize: 17,
+                fontWeight: 600,
+              }}
+            >
+              {i + 1}
+            </span>
+            <span
+              style={{
+                fontFamily: FONTE_CORPO,
+                fontSize: 14,
+                lineHeight: 1.25,
+                textAlign: 'center',
+                color: sel ? tema.titulo : COR.textoSecundario,
+                fontWeight: sel ? 600 : 400,
+              }}
+            >
+              {opt}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function EnvioDeArquivo({
+  q,
+  invitationId,
+  arquivos,
+  onChange,
+  tema,
+}: {
+  q: Question;
+  invitationId: string;
+  arquivos: ArquivoEnviado[];
+  onChange: (v: ArquivoEnviado[]) => void;
+  tema: Tema;
+}) {
+  const [enviando, setEnviando] = useState(false);
+  const [progresso, setProgresso] = useState(0);
+  const [erro, setErro] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
+
+  const enviar = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setErro(null);
+
+    if (file.size > 15 * 1024 * 1024) {
+      setErro('Arquivo maior que 15 MB. Tente uma foto ou um PDF menor.');
+      if (inputRef.current) inputRef.current.value = '';
+      return;
+    }
+    if (!/^image\//.test(file.type) && file.type !== 'application/pdf') {
+      setErro('Este formato não é aceito. Envie uma foto ou um PDF.');
+      if (inputRef.current) inputRef.current.value = '';
+      return;
+    }
+
+    setEnviando(true);
+    setProgresso(10);
+    try {
+      const dados = new FormData();
+      dados.append('file', file);
+      dados.append('invitation_id', invitationId);
+      dados.append('question_key', q.key);
+      dados.append('category', q.category || 'misc');
+      setProgresso(60);
+      const res = await fetch(`${FUNCTIONS_URL}/patient-upload-file`, {
+        method: 'POST',
+        headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
+        body: dados,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'falha');
+      setProgresso(100);
+      onChange([...arquivos, { name: file.name, path: data.storage_path, size: file.size }]);
+    } catch {
+      setErro('Não conseguimos enviar o arquivo. Confira sua internet e tente de novo.');
+    } finally {
+      setEnviando(false);
+      setProgresso(0);
+      if (inputRef.current) inputRef.current.value = '';
+    }
+  };
+
+  const remover = (path: string) => {
+    onChange(arquivos.filter((a) => a.path !== path));
+  };
+
+  return (
+    <div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*,application/pdf"
+        style={{ display: 'none' }}
+        onChange={enviar}
+      />
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        disabled={enviando}
+        style={{
+          width: '100%',
+          height: 168,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 10,
+          borderRadius: 12,
+          border: `2px dashed ${tema.principal}`,
+          background: 'transparent',
+          cursor: enviando ? 'default' : 'pointer',
+          opacity: enviando ? 0.6 : 1,
+        }}
+      >
+        <span aria-hidden="true" style={{ fontSize: 32, lineHeight: 1 }}>📷</span>
+        <span
+          style={{
+            fontFamily: FONTE_CORPO,
+            fontSize: 17,
+            fontWeight: 600,
+            color: tema.titulo,
+            textAlign: 'center',
+            padding: '0 16px',
+          }}
+        >
+          {enviando ? 'Enviando…' : q.cta || 'Toque para enviar'}
+        </span>
+        <span style={{ fontFamily: FONTE_CORPO, fontSize: 15, color: COR.textoSecundario }}>
+          Foto ou PDF, até 15 MB
+        </span>
+      </button>
+
+      {enviando && (
+        <div style={{ marginTop: 10, height: 4, background: COR.neutroApoio, borderRadius: 2 }}>
+          <div
+            style={{
+              height: '100%',
+              width: `${progresso}%`,
+              background: COR.foco,
+              borderRadius: 2,
+              transition: 'width .3s',
+            }}
+          />
+        </div>
+      )}
+
+      {erro && (
+        <p
+          role="alert"
+          style={{
+            marginTop: 10,
+            display: 'flex',
+            gap: 6,
+            alignItems: 'flex-start',
+            fontFamily: FONTE_CORPO,
+            fontSize: 15,
+            color: COR.critico,
+          }}
+        >
+          <span aria-hidden="true">⚠</span>
+          <span>{erro}</span>
+        </p>
+      )}
+
+      {arquivos.map((a) => (
+        <div
+          key={a.path}
+          style={{
+            marginTop: 10,
+            height: 64,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: '0 12px',
+            borderRadius: 12,
+            border: `1px solid ${COR.borda}`,
+            background: COR.superficie,
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              width: 40,
+              height: 40,
+              flex: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 8,
+              background: COR.neutroApoio,
+            }}
+          >
+            📄
+          </span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span
+              style={{
+                display: 'block',
+                fontFamily: FONTE_CORPO,
+                fontSize: 16,
+                color: COR.texto,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {a.name}
+            </span>
+            <span style={{ fontFamily: FONTE_CORPO, fontSize: 14, color: COR.concluido }}>
+              ✓ Enviado · {tamanhoLegivel(a.size)}
+            </span>
+          </span>
+          <button
+            type="button"
+            aria-label={`Remover ${a.name}`}
+            onClick={() => remover(a.path)}
+            style={{
+              width: 44,
+              height: 44,
+              flex: 'none',
+              borderRadius: 8,
+              border: 'none',
+              background: 'transparent',
+              color: COR.textoSecundario,
+              fontSize: 20,
+              cursor: 'pointer',
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ---- Cabeçalho ----
+
+export function Cabecalho({
+  completo,
+  doctor,
+  especialidade,
+  intro,
+  tema,
+}: {
+  completo: boolean;
+  doctor: DoctorInfo;
+  especialidade: string;
+  intro: string;
+  tema: Tema;
+}) {
+  // Logo do médico sempre toda branca; sem logo, o nome em texto (seção 3).
+  const marca = (altura: number) =>
+    doctor.logo_path ? (
+      <img
+        src={doctor.logo_path}
+        alt={doctor.display_name}
+        style={{ height: altura, width: 'auto', filter: 'brightness(0) invert(1)' }}
+      />
+    ) : (
+      <span
+        style={{
+          fontFamily: FONTE_TITULO,
+          fontWeight: 600,
+          fontSize: altura === 30 ? 20 : 15,
+          color: '#FFFFFF',
+          lineHeight: 1.2,
+        }}
+      >
+        {doctor.display_name}
+      </span>
+    );
+
+  if (!completo) {
+    return (
+      <header style={{ background: tema.principal, padding: '16px 24px' }}>
+        <div style={{ maxWidth: 600, margin: '0 auto' }}>
+          <div className="omp-cab-compacto">
+            {marca(20)}
+            <p
+              style={{
+                margin: 0,
+                fontFamily: FONTE_CORPO,
+                fontSize: 14,
+                fontWeight: 500,
+                color: tema.subtitulo,
+              }}
+            >
+              Pré-consulta — {especialidade}
+            </p>
+          </div>
+        </div>
+      </header>
+    );
+  }
+
+  return (
+    <header style={{ background: tema.principal, padding: '28px 24px 30px' }}>
+      <div style={{ maxWidth: 600, margin: '0 auto' }}>
+        {marca(30)}
+        <h1
+          style={{
+            margin: '24px 0 0',
+            fontFamily: FONTE_TITULO,
+            fontSize: 24,
+            fontWeight: 600,
+            color: '#FFFFFF',
+            lineHeight: 1.25,
+          }}
+        >
+          Pré-consulta — {especialidade}
+        </h1>
+        <p
+          style={{
+            margin: '10px 0 0',
+            fontFamily: FONTE_CORPO,
+            fontSize: 17,
+            lineHeight: 1.55,
+            color: 'rgba(255,255,255,0.88)',
+          }}
+        >
+          {intro}
+        </p>
+      </div>
+    </header>
+  );
+}
+
+// ---- Progresso por etapa ----
+
+function ProgressoEtapas({
+  stages,
+  screens,
+  indiceAtual,
+  tema,
+}: {
+  stages: Stage[];
+  screens: Screen[];
+  indiceAtual: number;
+  tema: Tema;
+}) {
+  const atual = screens[indiceAtual];
+  const idEtapa = atual.stage;
+  const etapaAtual = stages.findIndex((s) => s.id === idEtapa);
+  const nomeEtapa = stages[etapaAtual]?.title ?? '';
+
+  const telasDaEtapa = (id: string) => screens.filter((s) => s.stage === id);
+  const daEtapa = telasDaEtapa(idEtapa);
+  const posicaoNaEtapa = daEtapa.findIndex((s) => s.id === atual.id);
+  const preenchimento = ((posicaoNaEtapa + 1) / daEtapa.length) * 100;
+
+  return (
+    <div style={{ padding: '20px 24px 0' }}>
+      <div style={{ maxWidth: 600, margin: '0 auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+          <span
+            style={{
+              fontFamily: FONTE_CORPO,
+              fontSize: 15,
+              fontWeight: 600,
+              color: COR.texto,
+            }}
+          >
+            {nomeEtapa}
+          </span>
+          <span
+            style={{
+              fontFamily: FONTE_CORPO,
+              fontSize: 14,
+              color: COR.textoSecundario,
+              flex: 'none',
+            }}
+          >
+            Etapa {etapaAtual + 1} de {stages.length}
+          </span>
+        </div>
+
+        <div
+          role="progressbar"
+          aria-valuenow={etapaAtual + 1}
+          aria-valuemin={1}
+          aria-valuemax={stages.length}
+          aria-label={`Etapa ${etapaAtual + 1} de ${stages.length}`}
+          style={{ marginTop: 10, display: 'flex', gap: 4, height: 6 }}
+        >
+          {stages.map((st, i) => {
+            const qtd = telasDaEtapa(st.id).length || 1;
+            const concluida = i < etapaAtual;
+            const eAtual = i === etapaAtual;
+            return (
+              <div
+                key={st.id}
+                style={{
+                  flex: qtd,
+                  height: 6,
+                  borderRadius: 3,
+                  background: COR.neutroApoio,
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    height: '100%',
+                    width: concluida ? '100%' : eAtual ? `${preenchimento}%` : '0%',
+                    background: tema.progresso,
+                    borderRadius: 3,
+                    transition: 'width .3s',
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---- Tela final: quem preencheu e aceite ----
+
+function TelaFinal({
+  textoAceite,
+  rotuloEnviar,
+  onEnviar,
+  enviando,
+  tema,
+}: {
+  textoAceite: string;
+  rotuloEnviar: string;
+  onEnviar: (filledBy: string, nome: string, relacao: string) => void;
+  enviando: boolean;
+  tema: Tema;
+}) {
+  const [quem, setQuem] = useState<'patient' | 'other'>('patient');
+  const [nome, setNome] = useState('');
+  const [relacao, setRelacao] = useState('');
+  const [aceite, setAceite] = useState(false);
+  const [tentou, setTentou] = useState(false);
+
+  const faltaNome = quem === 'other' && (nome.trim() === '' || relacao.trim() === '');
+  const podeEnviar = aceite && !faltaNome;
+
+  const clicar = () => {
+    setTentou(true);
+    if (!podeEnviar) return;
+    onEnviar(quem, nome.trim(), relacao.trim());
+  };
+
+  return (
+    <div style={{ marginTop: 40 }}>
+      <p
+        id="rot-quem-preenche"
+        style={{
+          margin: '0 0 12px',
+          fontFamily: FONTE_CORPO,
+          fontSize: 17,
+          fontWeight: 500,
+          lineHeight: 1.4,
+          color: COR.texto,
+        }}
+      >
+        Quem está preenchendo?
+      </p>
+      <div role="radiogroup" aria-labelledby="rot-quem-preenche" style={{ display: 'flex', gap: 12 }}>
+        {([['patient', 'Eu mesmo(a)'], ['other', 'Familiar ou cuidador']] as const).map(
+          ([valor, rotulo]) => {
+            const sel = quem === valor;
+            return (
+              <button
+                key={valor}
+                type="button"
+                role="radio"
+                aria-checked={sel}
+                onClick={() => setQuem(valor)}
+                style={{
+                  flex: 1,
+                  minHeight: 58,
+                  padding: '8px 12px',
+                  borderRadius: 12,
+                  border: sel ? `1.5px solid ${tema.principal}` : `1.5px solid ${COR.contornoCampo}`,
+                  background: sel ? tema.principal : COR.superficie,
+                  color: sel ? '#FFFFFF' : COR.texto,
+                  fontFamily: FONTE_CORPO,
+                  fontSize: 17,
+                  fontWeight: sel ? 600 : 400,
+                  cursor: 'pointer',
+                }}
+              >
+                {rotulo}
+              </button>
+            );
+          }
+        )}
+      </div>
+
+      {quem === 'other' && (
+        <>
+          <div style={{ marginTop: 24 }}>
+            <label
+              htmlFor="nome_de_quem_preenche"
+              style={{
+                display: 'block',
+                marginBottom: 12,
+                fontFamily: FONTE_CORPO,
+                fontSize: 17,
+                fontWeight: 500,
+                color: COR.texto,
+              }}
+            >
+              Seu nome
+            </label>
+            <CampoTexto
+              q={{ key: 'nome_de_quem_preenche', type: 'text', placeholder: 'Nome de quem está preenchendo' }}
+              value={nome}
+              onChange={setNome}
+            />
+          </div>
+          <div style={{ marginTop: 24 }}>
+            <label
+              htmlFor="parentesco"
+              style={{
+                display: 'block',
+                marginBottom: 12,
+                fontFamily: FONTE_CORPO,
+                fontSize: 17,
+                fontWeight: 500,
+                color: COR.texto,
+              }}
+            >
+              Parentesco ou relação
+            </label>
+            <CampoTexto
+              q={{ key: 'parentesco', type: 'text', placeholder: 'Ex.: filha, cuidador' }}
+              value={relacao}
+              onChange={setRelacao}
+            />
+          </div>
+          {tentou && faltaNome && (
+            <p
+              role="alert"
+              style={{
+                marginTop: 10,
+                display: 'flex',
+                gap: 6,
+                fontFamily: FONTE_CORPO,
+                fontSize: 15,
+                color: COR.critico,
+              }}
+            >
+              <span aria-hidden="true">⚠</span>
+              <span>Preencha seu nome e sua relação com o paciente.</span>
+            </p>
+          )}
+        </>
+      )}
+
+      {/* Aceite discreto: linha fina acima, sem cartão, sem título (4.5) */}
+      <div style={{ marginTop: 24, paddingTop: 24, borderTop: `1px solid ${COR.borda}` }}>
+        <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={aceite}
+            onChange={(e) => { setAceite(e.target.checked); }}
+            aria-invalid={tentou && !aceite}
+            style={{
+              width: 24,
+              height: 24,
+              flex: 'none',
+              marginTop: 1,
+              accentColor: tema.principal,
+              outline: tentou && !aceite ? `2px solid ${COR.critico}` : 'none',
+              outlineOffset: 2,
+            }}
+          />
+          <span
+            style={{
+              fontFamily: FONTE_CORPO,
+              fontSize: 15,
+              lineHeight: 1.5,
+              color: COR.textoSecundario,
+            }}
+          >
+            {textoAceite}
+          </span>
+        </label>
+        {tentou && !aceite && (
+          <p
+            role="alert"
+            style={{
+              marginTop: 10,
+              display: 'flex',
+              gap: 6,
+              fontFamily: FONTE_CORPO,
+              fontSize: 15,
+              color: COR.critico,
+            }}
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>Para enviar, marque a autorização.</span>
+          </p>
+        )}
+      </div>
+
+      <button
+        type="button"
+        data-botao-enviar="1"
+        onClick={clicar}
+        disabled={enviando}
+        style={{ display: 'none' }}
+      >
+        {enviando ? 'Enviando…' : rotuloEnviar}
+      </button>
+    </div>
+  );
+}
+
+// ---- Componente principal ----
+
+export const FormRenderer: React.FC<FormRendererProps> = ({
+  formConfig,
+  doctor,
+  invitationId,
+  initialAnswers,
+  initialScreen,
+  onComplete,
+  onSaveDraft,
+}) => {
+  const [answers, setAnswers] = useState<Record<string, unknown>>(initialAnswers);
+  const [indice, setIndice] = useState(initialScreen);
+  const [salvando, setSalvando] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [erroEnvio, setErroEnvio] = useState<string | null>(null);
+  const tituloRef = useRef<HTMLHeadingElement>(null);
+
+  const tema = TEMAS[formConfig.theme ?? ''] ?? TEMA_PADRAO;
+  const screens = formConfig.screens;
+  const tela = screens[indice];
+  const ehFinal = !!tela.final;
+  const ehPrimeira = indice === 0;
+
+  // Troca de tela: rola ao topo e leva o foco ao título (4.4).
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    tituloRef.current?.focus();
+  }, [indice]);
+
+  const atualizar = (key: string, value: unknown) => {
+    setAnswers((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const visiveis = tela.questions.filter((q) => condicaoAtendida(q.show_if, answers));
+
+  // Tela sem título próprio usa a PRIMEIRA pergunta como título (4.1, item 3).
+  // Tem de ser sempre a primeira, não "a única visível": nas telas com perguntas
+  // de detalhe, responder faz aparecerem outras, e o título não pode mudar nem
+  // sumir no meio do preenchimento.
+  const perguntaTitulo = !tela.title ? tela.questions[0] : null;
+  const perguntaTituloVisivel =
+    perguntaTitulo && visiveis.some((q) => q.key === perguntaTitulo.key)
+      ? perguntaTitulo
+      : null;
+  const demaisPerguntas = visiveis.filter((q) => q.key !== perguntaTitulo?.key);
+
+  const avancar = async () => {
+    setSalvando(true);
+    await onSaveDraft(answers, indice);
+    setSalvando(false);
+    setIndice((i) => i + 1);
+  };
+
+  const voltar = () => setIndice((i) => Math.max(0, i - 1));
+
+  const enviar = async (filledBy: string, nome: string, relacao: string) => {
+    setEnviando(true);
+    setErroEnvio(null);
+    try {
+      await onComplete(answers, filledBy, nome, relacao);
+    } catch {
+      setErroEnvio(
+        'Não conseguimos enviar agora. Suas respostas estão guardadas. Confira sua internet e toque em Tentar de novo.'
+      );
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const dispararEnvio = () => {
+    const btn = document.querySelector<HTMLButtonElement>('[data-botao-enviar="1"]');
+    btn?.click();
+  };
+
+  const renderPergunta = (q: Question, comRotulo: boolean) => {
+    const corpo = (() => {
+      switch (q.type) {
+        case 'text':
+          return (
+            <CampoTexto q={q} value={(answers[q.key] as string) || ''} onChange={(v) => atualizar(q.key, v)} />
+          );
+        case 'textarea':
+          return (
+            <AreaTexto q={q} value={(answers[q.key] as string) || ''} onChange={(v) => atualizar(q.key, v)} />
+          );
+        case 'date_text':
+          return (
+            <CampoData q={q} value={(answers[q.key] as string) || ''} onChange={(v) => atualizar(q.key, v)} />
+          );
+        case 'phone':
+          return (
+            <CampoTexto
+              q={{ ...q, placeholder: q.placeholder || '(DDD) 00000-0000' }}
+              value={(answers[q.key] as string) || ''}
+              onChange={(v) => atualizar(q.key, mascaraTelefone(v))}
+              inputMode="tel"
+            />
+          );
+        case 'city_uf':
+          return (
+            <CampoCidadeUf
+              q={q}
+              cidade={(answers[q.key] as string) || ''}
+              uf={(answers[q.uf_key || 'uf'] as string) || ''}
+              onCidade={(v) => atualizar(q.key, v)}
+              onUf={(v) => atualizar(q.uf_key || 'uf', v)}
+            />
+          );
+        case 'yes_no':
+          return <BotoesBinarios q={q} answers={answers} atualizar={atualizar} tema={tema} />;
+        case 'single':
+          return <Cartoes q={q} answers={answers} atualizar={atualizar} tema={tema} />;
+        case 'segmented':
+          return (
+            <BotoesLadoALado
+              q={q}
+              value={(answers[q.key] as string) || ''}
+              onChange={(v) => atualizar(q.key, v)}
+              tema={tema}
+            />
+          );
+        case 'chips':
+          return <Pilulas q={q} answers={answers} atualizar={atualizar} tema={tema} />;
+        case 'scale_5':
+          return (
+            <Escala5
+              q={q}
+              value={(answers[q.key] as string) || ''}
+              onChange={(v) => atualizar(q.key, v)}
+              tema={tema}
+            />
+          );
+        case 'upload':
+          return (
+            <EnvioDeArquivo
+              q={q}
+              invitationId={invitationId}
+              arquivos={(answers[q.key] as ArquivoEnviado[]) || []}
+              onChange={(v) => atualizar(q.key, v)}
+              tema={tema}
+            />
+          );
+        case 'note':
+          return (
+            <p
+              style={{
+                margin: 0,
+                fontFamily: FONTE_CORPO,
+                fontSize: 17,
+                fontWeight: 500,
+                lineHeight: 1.5,
+                color: COR.texto,
+              }}
+            >
+              {q.text}
+            </p>
+          );
+        default:
+          return null;
+      }
+    })();
+
+    if (!comRotulo) return <div key={q.key}>{corpo}</div>;
+
+    return (
+      <div key={q.key}>
+        {q.label && (
+          <label
+            id={`rot-${q.key}`}
+            htmlFor={q.key}
+            style={{
+              display: 'block',
+              fontFamily: FONTE_CORPO,
+              fontSize: 17,
+              fontWeight: 500,
+              lineHeight: 1.4,
+              color: COR.texto,
+            }}
+          >
+            {q.label}
+            {q.optional && (
+              <span style={{ fontWeight: 400, color: COR.textoSecundario }}> (opcional)</span>
+            )}
+          </label>
+        )}
+        {q.help && (
+          <p
+            style={{
+              margin: '4px 0 0',
+              fontFamily: FONTE_CORPO,
+              fontSize: 15,
+              lineHeight: 1.45,
+              color: COR.textoSecundario,
+            }}
+          >
+            {q.help}
+          </p>
+        )}
+        <div style={{ marginTop: 12 }}>{corpo}</div>
+      </div>
+    );
+  };
+
+  const tituloDaTela = tela.title ?? perguntaTitulo?.label ?? '';
+
+  return (
+    <div
+      style={{
+        minHeight: '100dvh',
+        background: COR.fundo,
+        color: COR.texto,
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <style>{`
+        .omp-cab-compacto { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+        @media (min-width: 720px) {
+          .omp-cab-compacto { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+      `}</style>
+
+      <Cabecalho
+        completo={ehPrimeira}
+        doctor={doctor}
+        especialidade={formConfig.specialty}
+        intro={formConfig.intro}
+        tema={tema}
+      />
+
+      <ProgressoEtapas
+        stages={formConfig.stages}
+        screens={screens}
+        indiceAtual={indice}
+        tema={tema}
+      />
+
+      <main style={{ flex: 1, padding: '28px 24px 40px' }}>
+        <div style={{ maxWidth: 600, margin: '0 auto' }}>
+          <h2
+            ref={tituloRef}
+            tabIndex={-1}
+            style={{
+              margin: 0,
+              fontFamily: FONTE_TITULO,
+              fontSize: 24,
+              fontWeight: 600,
+              lineHeight: 1.25,
+              color: tema.titulo,
+              outline: 'none',
+            }}
+          >
+            {tituloDaTela}
+            {perguntaTitulo?.optional && (
+              <span
+                style={{
+                  fontFamily: FONTE_CORPO,
+                  fontSize: 17,
+                  fontWeight: 400,
+                  color: COR.textoSecundario,
+                }}
+              >
+                {' '}(opcional)
+              </span>
+            )}
+          </h2>
+
+          <div
+            aria-hidden="true"
+            style={{ marginTop: 12, width: 32, height: 3, background: tema.traco, borderRadius: 2 }}
+          />
+
+          {perguntaTitulo?.help && (
+            <p
+              style={{
+                margin: '14px 0 0',
+                fontFamily: FONTE_CORPO,
+                fontSize: 15,
+                lineHeight: 1.45,
+                color: COR.textoSecundario,
+              }}
+            >
+              {perguntaTitulo.help}
+            </p>
+          )}
+
+          {/* Espaçamento da referência aprovada: 24 px depois do título quando a
+              pergunta é o título, 26 px na primeira pergunta rotulada, 40 px nas
+              seguintes (design-e-layout.md 4.2). */}
+          <div>
+            {perguntaTituloVisivel && (
+              <div style={{ marginTop: 24 }}>
+                {renderPergunta(perguntaTituloVisivel, false)}
+              </div>
+            )}
+            {demaisPerguntas.map((q, i) => (
+              <div
+                key={q.key}
+                style={{ marginTop: i === 0 && !perguntaTituloVisivel ? 26 : 40 }}
+              >
+                {renderPergunta(q, true)}
+              </div>
+            ))}
+
+            {ehFinal && (
+              <TelaFinal
+                textoAceite={formConfig.closing.consent_text}
+                rotuloEnviar={formConfig.closing.submit_label}
+                onEnviar={enviar}
+                enviando={enviando}
+                tema={tema}
+              />
+            )}
+          </div>
+
+          {erroEnvio && (
+            <div
+              role="alert"
+              style={{
+                marginTop: 24,
+                padding: 16,
+                borderRadius: 12,
+                border: `1px solid ${COR.critico}`,
+                background: COR.superficie,
+                fontFamily: FONTE_CORPO,
+                fontSize: 15,
+                lineHeight: 1.5,
+                color: COR.texto,
+              }}
+            >
+              {erroEnvio}
+            </div>
+          )}
+
+          {enviando && (
+            <p
+              style={{
+                marginTop: 16,
+                fontFamily: FONTE_CORPO,
+                fontSize: 15,
+                color: COR.textoSecundario,
+              }}
+            >
+              Não feche esta página.
+            </p>
+          )}
+        </div>
+      </main>
+
+      {/* Barra fixa no rodapé (4.1, item 5) */}
+      <div
+        style={{
+          position: 'sticky',
+          bottom: 0,
+          background: COR.fundo,
+          borderTop: `1px solid ${COR.borda}`,
+          padding: '12px 24px',
+          paddingBottom: 'calc(16px + env(safe-area-inset-bottom))',
+        }}
+      >
+        <div style={{ maxWidth: 600, margin: '0 auto', display: 'flex', gap: 12 }}>
+          {!ehPrimeira && (
+            <button
+              type="button"
+              onClick={voltar}
+              disabled={enviando}
+              style={{
+                width: '38%',
+                height: 58,
+                borderRadius: 12,
+                border: `1.5px solid ${tema.principal}`,
+                background: 'transparent',
+                color: tema.principal,
+                fontFamily: FONTE_CORPO,
+                fontSize: 17,
+                fontWeight: 600,
+                cursor: 'pointer',
+                opacity: enviando ? 0.5 : 1,
+              }}
+            >
+              Voltar
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={ehFinal ? dispararEnvio : avancar}
+            disabled={salvando || enviando}
+            style={{
+              flex: 1,
+              height: 58,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              borderRadius: 12,
+              border: 'none',
+              background: tema.principal,
+              color: '#FFFFFF',
+              fontFamily: FONTE_CORPO,
+              fontSize: 17,
+              fontWeight: 600,
+              cursor: 'pointer',
+              opacity: salvando || enviando ? 0.6 : 1,
+            }}
+          >
+            {enviando
+              ? 'Enviando…'
+              : ehFinal
+                ? erroEnvio ? 'Tentar de novo' : formConfig.closing.submit_label
+                : salvando ? 'Salvando…' : 'Continuar'}
+            {!ehFinal && !salvando && (
+              <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>→</span>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+---
+
+TAREFA 3 — VERIFICAÇÃO
+
+Executar:
+npm run build
+
+Confirmar também, depois do build, que o arquivo dist/brand/dr-rodrigo-branco.svg existe:
+ls -la dist/brand/dr-rodrigo-branco.svg
+
+---
+
+RELATÓRIO ESPERADO
+
+Para cada tarefa:
+- Arquivo criado ou modificado (caminho completo)
+- Número de linhas (resultado real de wc -l)
+- Primeira linha do conteúdo
+- FEITO ou NÃO FEITO
+
+Mais o resultado de npm run build e a saída do ls.
+
+NÃO estimar nem inventar números. Rodar wc -l de verdade e copiar a saída.

@@ -1,0 +1,801 @@
+{
+  "schema": "o-meu-paciente/form-definition@2",
+  "key": "nutrologia-dr-rodrigo",
+  "version": "2026-10-11",
+  "status": "APROVADO em 11/10/2026: perguntas, textos e sinais de atenção (validação final informada pela Helô); celular incluído na tela 2 em 11/10",
+  "types_note": "Tipo novo 'phone' (11/10): teclado de telefone (inputmode tel), máscara (DD) 99999-9999 ou (DD) 9999-9999; não bloqueia nem avisa. Usado também para sugerir paciente repetido, só dentro do mesmo médico e sempre com confirmação humana.",
+  "title": "Pré-consulta — Nutrologia",
+  "specialty": "Nutrologia",
+  "intro": "Queremos conhecer melhor a sua saúde antes da consulta. Preencha com calma as informações.",
+  "theme": "dr-rodrigo",
+  "professional_vars": {
+    "medico": "Dr. Rodrigo",
+    "o_medico": "o Dr. Rodrigo",
+    "ao_medico": "ao Dr. Rodrigo",
+    "do_medico": "do Dr. Rodrigo",
+    "O_medico": "O Dr. Rodrigo"
+  },
+  "stages": [
+    {
+      "id": "voce",
+      "title": "Você e a consulta"
+    },
+    {
+      "id": "saude",
+      "title": "Sua saúde"
+    },
+    {
+      "id": "medicamentos",
+      "title": "Medicamentos e tratamentos"
+    },
+    {
+      "id": "sintomas",
+      "title": "Sintomas, energia e sono"
+    },
+    {
+      "id": "alimentacao",
+      "title": "Alimentação"
+    },
+    {
+      "id": "habitos",
+      "title": "Hábitos e atividade física"
+    },
+    {
+      "id": "exames",
+      "title": "Exames e envio"
+    }
+  ],
+  "screens": [
+    {
+      "id": "sobre-voce",
+      "stage": "voce",
+      "title": "Sobre você",
+      "questions": [
+        {
+          "key": "nome",
+          "type": "text",
+          "label": "Qual é seu nome completo?",
+          "placeholder": "Seu nome completo",
+          "autocomplete": "name",
+          "patient_field": "full_name"
+        },
+        {
+          "key": "nascimento",
+          "type": "date_text",
+          "label": "Qual é sua data de nascimento?",
+          "placeholder": "DD/MM/AAAA",
+          "autocomplete": "bday",
+          "patient_field": "birth_date"
+        },
+        {
+          "key": "sexo",
+          "type": "yes_no",
+          "label": "Qual é seu sexo biológico?",
+          "options": [
+            "Feminino",
+            "Masculino"
+          ],
+          "patient_field": "sex"
+        }
+      ]
+    },
+    {
+      "id": "cidade-profissao",
+      "stage": "voce",
+      "title": "Celular, cidade e profissão",
+      "questions": [
+        {
+          "key": "celular",
+          "type": "phone",
+          "label": "Qual é seu celular com DDD?",
+          "placeholder": "(DDD) 00000-0000",
+          "autocomplete": "tel-national",
+          "patient_field": "phone"
+        },
+        {
+          "key": "cidade",
+          "type": "city_uf",
+          "label": "Em qual cidade você mora?",
+          "placeholder": "Cidade",
+          "uf_key": "uf",
+          "patient_field": "city",
+          "uf_patient_field": "state"
+        },
+        {
+          "key": "profissao",
+          "type": "text",
+          "label": "Qual é sua profissão ou ocupação?",
+          "placeholder": "Ex.: professora, aposentada",
+          "patient_field": "occupation"
+        }
+      ]
+    },
+    {
+      "id": "objetivos",
+      "stage": "voce",
+      "questions": [
+        {
+          "key": "objetivos",
+          "type": "chips",
+          "label": "O que você busca com a consulta?",
+          "help": "Marque todas que se aplicam.",
+          "options": [
+            "Mais energia e disposição",
+            "Emagrecer",
+            "Ganhar massa ou desempenho físico",
+            "Check-up e prevenção",
+            "Envelhecer com saúde",
+            "Questões hormonais",
+            {
+              "label": "Menopausa",
+              "show_if": {
+                "question": "sexo",
+                "equals": "Feminino"
+              }
+            },
+            "Mudar a alimentação",
+            {
+              "label": "Outro",
+              "details": {
+                "key": "objetivos_outro",
+                "type": "text",
+                "label": "Qual?"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolver",
+      "stage": "voce",
+      "questions": [
+        {
+          "key": "resolver",
+          "type": "textarea",
+          "label": "Se pudesse resolver uma coisa na sua saúde agora, o que seria?",
+          "placeholder": "Escreva do seu jeito"
+        }
+      ]
+    },
+    {
+      "id": "diagnosticos",
+      "stage": "saude",
+      "questions": [
+        {
+          "key": "diagnosticos",
+          "type": "chips",
+          "label": "Você já recebeu diagnóstico de alguma destas condições?",
+          "help": "Marque todas que se aplicam.",
+          "options": [
+            "Diabetes",
+            "Pré-diabetes",
+            "Hipertensão",
+            "Colesterol alto",
+            "Hipotireoidismo",
+            "Gordura no fígado (esteatose)",
+            "Doença cardiovascular",
+            "Doença renal",
+            "Osteoporose",
+            "Artrose",
+            "Depressão ou ansiedade",
+            {
+              "label": "Outra",
+              "details": {
+                "key": "diagnosticos_outra",
+                "type": "text",
+                "label": "Qual?"
+              }
+            },
+            {
+              "label": "Nenhuma",
+              "exclusive": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alergia-cirurgia",
+      "stage": "saude",
+      "title": "Alergia e cirurgias",
+      "questions": [
+        {
+          "key": "alergia_med",
+          "type": "yes_no",
+          "label": "Tem alergia a algum medicamento?",
+          "options": [
+            "Não",
+            {
+              "label": "Sim",
+              "details": {
+                "key": "alergia_med_qual",
+                "type": "text",
+                "label": "Qual?"
+              }
+            }
+          ]
+        },
+        {
+          "key": "cirurgia",
+          "type": "yes_no",
+          "label": "Já fez alguma cirurgia ou ficou internado(a)?",
+          "options": [
+            "Não",
+            "Sim"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "historico",
+      "stage": "saude",
+      "questions": [
+        {
+          "key": "historico_familiar",
+          "type": "chips",
+          "label": "Existe histórico destas condições na sua família?",
+          "help": "Marque todas que se aplicam.",
+          "options": [
+            "Diabetes",
+            "Infarto ou AVC",
+            "Câncer",
+            "Obesidade",
+            "Osteoporose",
+            "Alzheimer ou demência",
+            {
+              "label": "Outra",
+              "details": {
+                "key": "historico_familiar_outra",
+                "type": "text",
+                "label": "Qual?"
+              }
+            },
+            {
+              "label": "Nenhuma",
+              "exclusive": true
+            },
+            {
+              "label": "Não sei",
+              "exclusive": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medicamentos",
+      "stage": "medicamentos",
+      "questions": [
+        {
+          "key": "usa_medicamentos",
+          "type": "yes_no",
+          "label": "Você usa medicamentos atualmente?",
+          "options": [
+            "Não",
+            "Sim"
+          ]
+        },
+        {
+          "key": "medicamentos_quais",
+          "type": "textarea",
+          "label": "Quais medicamentos?",
+          "help": "Escreva o nome e a dose, se souber.",
+          "placeholder": "Ex.: Losartana 50 mg, 1 vez ao dia",
+          "show_if": {
+            "question": "usa_medicamentos",
+            "equals": "Sim"
+          }
+        },
+        {
+          "key": "medicamentos_foto",
+          "type": "upload",
+          "label": "Ou envie uma foto da receita ou das caixas",
+          "cta": "Toque para enviar a foto",
+          "category": "medicamentos",
+          "show_if": {
+            "question": "usa_medicamentos",
+            "equals": "Sim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "suplementos",
+      "stage": "medicamentos",
+      "title": "Suplementos e emagrecimento",
+      "questions": [
+        {
+          "key": "suplementos",
+          "type": "yes_no",
+          "label": "Você usa suplementos ou vitaminas?",
+          "options": [
+            "Não",
+            {
+              "label": "Sim",
+              "details": {
+                "key": "suplementos_quais",
+                "type": "textarea",
+                "label": "Quais suplementos ou vitaminas?",
+                "placeholder": "Ex.: vitamina D, ômega 3"
+              }
+            }
+          ]
+        },
+        {
+          "key": "remedio_emagrecer",
+          "type": "yes_no",
+          "label": "Usa ou já usou remédio para emagrecer?",
+          "options": [
+            "Não",
+            {
+              "label": "Sim",
+              "details": {
+                "key": "remedio_emagrecer_qual",
+                "type": "text",
+                "label": "Qual remédio?",
+                "placeholder": "Ex.: Ozempic, Mounjaro"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reposicao",
+      "stage": "medicamentos",
+      "questions": [
+        {
+          "key": "reposicao",
+          "type": "single",
+          "label": "Já fez reposição hormonal?",
+          "options": [
+            "Nunca fiz",
+            "Já fiz e parei",
+            {
+              "label": "Faço atualmente",
+              "details": {
+                "key": "reposicao_qual",
+                "type": "text",
+                "label": "Qual reposição você faz?",
+                "placeholder": "Ex.: estradiol, testosterona"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sintomas",
+      "stage": "sintomas",
+      "questions": [
+        {
+          "key": "sintomas",
+          "type": "chips",
+          "label": "Quais destes sintomas você sente com frequência?",
+          "help": "Marque todas que se aplicam.",
+          "options": [
+            "Inchaço",
+            "Ganho de peso",
+            "Perda de força",
+            "Queda de cabelo",
+            "Queda de libido",
+            "Ondas de calor ou suor noturno",
+            "Gases ou estufamento",
+            "Refluxo",
+            "Alterações de humor",
+            "Dificuldade de concentração",
+            "Dor nas articulações ou músculos",
+            {
+              "label": "Nenhum destes",
+              "exclusive": true,
+              "separate": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "energia-sono",
+      "stage": "sintomas",
+      "title": "Energia e sono",
+      "questions": [
+        {
+          "key": "energia",
+          "type": "scale_5",
+          "label": "Como você avalia sua energia no dia a dia?",
+          "options": [
+            "Muito baixa",
+            "Baixa",
+            "Regular",
+            "Boa",
+            "Muito boa"
+          ]
+        },
+        {
+          "key": "sono",
+          "type": "scale_5",
+          "label": "Como você avalia a qualidade do seu sono?",
+          "options": [
+            "Muito ruim",
+            "Ruim",
+            "Regular",
+            "Bom",
+            "Muito bom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alimentacao",
+      "stage": "alimentacao",
+      "title": "Alimentação",
+      "questions": [
+        {
+          "key": "restricao",
+          "type": "yes_no",
+          "label": "Você tem alguma restrição alimentar?",
+          "options": [
+            "Não",
+            {
+              "label": "Sim",
+              "details": {
+                "key": "restricao_qual",
+                "type": "text",
+                "label": "Qual?",
+                "placeholder": "Ex.: lactose, glúten, vegetariana"
+              }
+            }
+          ]
+        },
+        {
+          "key": "intestino",
+          "type": "single",
+          "label": "Com que frequência seu intestino funciona?",
+          "options": [
+            "Todo dia",
+            "A cada 2 ou 3 dias",
+            "Menos de 2 vezes por semana",
+            "Varia muito"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proteina-agua",
+      "stage": "alimentacao",
+      "title": "Proteína e água",
+      "questions": [
+        {
+          "key": "proteina",
+          "type": "single",
+          "label": "Com que frequência você come alimentos com proteína?",
+          "help": "Carne, frango, peixe, ovo, leite, iogurte, queijo, feijão.",
+          "options": [
+            "Em quase todas as refeições",
+            "1 ou 2 vezes por dia",
+            "Nem todos os dias",
+            "Não sei"
+          ]
+        },
+        {
+          "key": "agua",
+          "type": "segmented",
+          "label": "Quanto de água você bebe por dia?",
+          "help": "1 litro dá cerca de 5 copos.",
+          "options": [
+            "Menos de 1 litro",
+            "De 1 a 2 litros",
+            "Mais de 2 litros"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "habitos",
+      "stage": "habitos",
+      "title": "Hábitos",
+      "questions": [
+        {
+          "key": "alcool",
+          "type": "single",
+          "label": "Com que frequência você consome bebida alcoólica?",
+          "options": [
+            "Não consumo",
+            "Ocasionalmente",
+            "1 a 2 vezes por semana",
+            "3 ou mais vezes por semana"
+          ]
+        },
+        {
+          "key": "fuma",
+          "type": "yes_no",
+          "label": "Você fuma?",
+          "options": [
+            "Não",
+            "Sim"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atividade",
+      "stage": "habitos",
+      "questions": [
+        {
+          "key": "atividade",
+          "type": "yes_no",
+          "label": "Você pratica atividade física?",
+          "options": [
+            "Não",
+            "Sim"
+          ]
+        },
+        {
+          "key": "atividade_freq",
+          "type": "segmented",
+          "label": "Quantas vezes por semana?",
+          "options": [
+            "1 a 2",
+            "3 a 4",
+            "5 ou mais"
+          ],
+          "show_if": {
+            "question": "atividade",
+            "equals": "Sim"
+          }
+        },
+        {
+          "key": "atividade_tipos",
+          "type": "chips",
+          "label": "Quais atividades você faz?",
+          "help": "Marque todas que se aplicam.",
+          "show_if": {
+            "question": "atividade",
+            "equals": "Sim"
+          },
+          "options": [
+            "Caminhada",
+            "Corrida",
+            "Musculação",
+            "Bicicleta",
+            "Natação ou hidroginástica",
+            "Pilates ou yoga",
+            "Dança",
+            "Funcional",
+            "Lutas",
+            {
+              "label": "Outra",
+              "details": {
+                "key": "atividade_tipos_outra",
+                "type": "text",
+                "label": "Qual?"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exames",
+      "stage": "exames",
+      "questions": [
+        {
+          "key": "exames",
+          "type": "yes_no",
+          "label": "Você tem exames recentes?",
+          "options": [
+            "Não",
+            "Sim"
+          ]
+        },
+        {
+          "key": "exames_nota",
+          "type": "note",
+          "text": "Leve em sua consulta.",
+          "show_if": {
+            "question": "exames",
+            "equals": "Sim"
+          }
+        },
+        {
+          "key": "exames_arquivos",
+          "type": "upload",
+          "label": "Ou, anexe os resultados aqui:",
+          "cta": "Toque para enviar os exames",
+          "category": "exames",
+          "show_if": {
+            "question": "exames",
+            "equals": "Sim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "encerrar",
+      "stage": "exames",
+      "final": true,
+      "questions": [
+        {
+          "key": "como_conheceu",
+          "type": "chips",
+          "label": "Como conheceu o Dr. Rodrigo?",
+          "optional": true,
+          "help": "Marque todas que se aplicam.",
+          "options": [
+            "Indicação",
+            "Encaminhamento médico",
+            "Redes sociais",
+            "Google",
+            {
+              "label": "Outro",
+              "details": {
+                "key": "como_conheceu_outro",
+                "type": "text",
+                "label": "Qual?"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules_status": "APROVADO em 11/10/2026. Nível único (atencao), na ordem do formulário. Substitui as 12 regras propostas em 09/10, que ficam DESCARTADAS.",
+  "rules_operators": {
+    "equals": "A resposta é igual ao valor indicado.",
+    "has_any_except": "Pergunta de várias escolhas com ao menos uma opção marcada que não esteja na lista. Pergunta sem resposta não gera sinal. Operador novo (11/10): implementar no motor.",
+    "show_answer_of": "Lista de chaves cujas respostas o painel mostra no sinal, na ordem. Sem este campo, le painel mostra a resposta da própria pergunta da regra."
+  },
+  "rules": [
+    {
+      "key": "doencas_preexistentes",
+      "when": {
+        "question": "diagnosticos",
+        "has_any_except": [
+          "Nenhuma"
+        ]
+      },
+      "level": "atencao",
+      "label": "Doenças pré-existentes",
+      "show_answer_of": [
+        "diagnosticos",
+        "diagnosticos_outra"
+      ]
+    },
+    {
+      "key": "cirurgia_internacao",
+      "when": {
+        "question": "cirurgia",
+        "equals": "Sim"
+      },
+      "level": "atencao",
+      "label": "Cirurgia ou internação"
+    },
+    {
+      "key": "historico_familiar",
+      "when": {
+        "question": "historico_familiar",
+        "has_any_except": [
+          "Nenhuma",
+          "Não sei"
+        ]
+      },
+      "level": "atencao",
+      "label": "Histórico familiar",
+      "show_answer_of": [
+        "historico_familiar",
+        "historico_familiar_outra"
+      ]
+    },
+    {
+      "key": "medicamentos_em_uso",
+      "when": {
+        "question": "usa_medicamentos",
+        "equals": "Sim"
+      },
+      "level": "atencao",
+      "label": "Medicamentos em uso"
+    }
+  ],
+  "summary": [
+    {
+      "title": "O que resolveria",
+      "questions": [
+        "resolver"
+      ],
+      "highlight": true
+    },
+    {
+      "title": "Diagnósticos e alergia",
+      "questions": [
+        "diagnosticos",
+        "diagnosticos_outra",
+        "alergia_med",
+        "alergia_med_qual"
+      ],
+      "note": "Declarados pelo paciente, sem confirmação clínica."
+    },
+    {
+      "title": "Medicamentos",
+      "questions": [
+        "medicamentos_quais",
+        "medicamentos_foto"
+      ],
+      "note": "Informada pelo paciente. Não é prescrição."
+    },
+    {
+      "title": "Suplementos e emagrecimento",
+      "questions": [
+        "suplementos_quais",
+        "remedio_emagrecer",
+        "remedio_emagrecer_qual"
+      ]
+    },
+    {
+      "title": "Reposição hormonal",
+      "questions": [
+        "reposicao",
+        "reposicao_qual"
+      ]
+    },
+    {
+      "title": "Sintomas",
+      "questions": [
+        "sintomas"
+      ]
+    },
+    {
+      "title": "Energia e sono",
+      "questions": [
+        "energia",
+        "sono"
+      ]
+    },
+    {
+      "title": "Alimentação",
+      "questions": [
+        "restricao",
+        "restricao_qual",
+        "intestino",
+        "proteina",
+        "agua"
+      ]
+    },
+    {
+      "title": "Hábitos e atividade física",
+      "questions": [
+        "alcool",
+        "fuma",
+        "atividade",
+        "atividade_freq",
+        "atividade_tipos",
+        "atividade_tipos_outra"
+      ]
+    },
+    {
+      "title": "Exames",
+      "questions": [
+        "exames",
+        "exames_arquivos"
+      ]
+    },
+    {
+      "title": "O que busca com a consulta",
+      "questions": [
+        "objetivos",
+        "objetivos_outro"
+      ]
+    }
+  ],
+  "closing": {
+    "how_found": "como_conheceu",
+    "consent_text_version": "v1",
+    "consent_text": "Li e autorizo o uso dos meus dados de saúde para o meu atendimento, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).",
+    "submit_label": "Enviar pré-consulta",
+    "sent": {
+      "title": "Tudo certo!",
+      "text": "Suas informações foram enviadas {ao_medico}. Obrigado por responder.",
+      "note": "Você já pode fechar esta página."
+    }
+  }
+}

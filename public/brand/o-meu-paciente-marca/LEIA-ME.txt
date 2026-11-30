@@ -1,0 +1,83 @@
+O MEU PACIENTE — PACOTE DE MARCA
+Manual de marca v3.1 (aprovado em 08/10/2026) · Arquivos gerados em 09/10/2026
+Elo Comunicação · Uso interno
+
+Comece pelo manual: manual-de-marca-o-meu-paciente.pdf (10 páginas). Ele diz como usar cada arquivo.
+
+
+1. QUAL VERSÃO USAR
+
+- Horizontal: versão principal. Painel, documentos, site, apresentações;
+- Vertical: espaços quadrados ou estreitos. Capa, avatar com nome, impressos;
+- Símbolo: ícone do sistema, favicon, avatar, espaços muito pequenos.
+
+Cada versão existe em 4 cores:
+- positivo: fundos claros (off-white, branco). É a versão padrão;
+- negativo: fundo petróleo (#0F3A45);
+- uma-cor-petroleo: impressão em 1 cor, carimbo, gravação;
+- uma-cor-offwhite: fotos e fundos escuros que não sejam o petróleo.
+
+
+2. QUAL FORMATO USAR
+
+- SVG (logo/svg): site, sistema, qualquer tela. Não perde qualidade em nenhum tamanho. É o formato para entregar ao programador;
+- PDF (logo/pdf): gráfica e impressos. Vetorial, também não perde qualidade;
+- PNG (logo/png): onde SVG não é aceito (Word, PowerPoint, Canva, redes sociais). Fundo transparente. Use o tamanho maior que precisar e reduza; nunca amplie um PNG pequeno.
+
+O nome "O Meu Paciente" está convertido em contorno. Os arquivos não dependem de fonte instalada. Não redigite o nome para montar o logo.
+
+
+3. PASTAS
+
+logo/
+  svg/   12 arquivos (3 versões × 4 cores);
+  pdf/   os mesmos 12, vetoriais;
+  png/   36 arquivos, fundo transparente, em 3 larguras:
+         horizontal 600, 1200 e 2400 px;
+         vertical 400, 800 e 1600 px;
+         símbolo 256, 512 e 1024 px.
+
+icones/
+  favicon.svg              ícone da aba do navegador; troca sozinho para a versão clara no modo escuro;
+  favicon-16/32/48.png     favicon em PNG;
+  favicon.ico              favicon para navegadores antigos;
+  apple-touch-icon-180.png ícone quando o site é salvo na tela inicial do iPhone;
+  icone-app-192/512.png    ícone do app (Android e navegadores);
+  icone-app-512-maskable.png versão com margem maior, para o Android recortar em círculo;
+  site.webmanifest         arquivo de configuração do app (nome, cores, ícones);
+  como-usar-no-site.html   código pronto para o programador colar no <head> do site.
+
+avatar/
+  avatar-petroleo-1080.png   foto de perfil (WhatsApp, Instagram, LinkedIn), fundo petróleo;
+  avatar-claro-1080.png      foto de perfil, fundo off-white;
+  capa-link-1200x630.png     imagem que aparece quando o link do site é compartilhado (WhatsApp, redes).
+
+codigo/
+  tokens.css    cores, fontes e raios como variáveis CSS, para o programador;
+  tokens.json   os mesmos valores em JSON.
+
+email/
+  assinatura-email.html   assinatura de e-mail. Troque [Nome], [Função], [Telefone] e [site];
+  logo-assinatura.png     imagem da assinatura. Precisa estar hospedada na internet: suba o arquivo
+                          (no site ou no Netlify) e troque "https://SEU-ENDERECO/logo-assinatura.png"
+                          pelo endereço real antes de colar no Gmail ou Outlook.
+
+
+4. REGRAS RÁPIDAS
+
+- Área de proteção: deixe livre em volta do logo pelo menos o diâmetro do círculo do símbolo;
+- Tamanho mínimo: horizontal 120 px (30 mm impresso); vertical 80 px (20 mm); símbolo 24 px (6 mm);
+- Não distorcer, girar, trocar cores, aplicar sombra ou usar sobre fundo sem contraste;
+- Fontes: Plus Jakarta Sans (títulos) e DM Sans (textos). Gratuitas, no Google Fonts;
+- Para impressão, peça prova de cor à gráfica a partir dos códigos HEX. O pacote não tem CMYK.
+
+No formulário do paciente, a marca que aparece é a do médico. O Meu Paciente aparece só como assinatura discreta ("tecnologia O Meu Paciente").
+
+
+5. PENDÊNCIAS (ANTES DE REGISTRAR OU IMPRIMIR EM ESCALA)
+
+- Busca de anterioridade no INPI (classes 9, 42 e 44) e do domínio. Se o nome mudar, estes arquivos mudam;
+- Refinamento vetorial final do símbolo, feito por designer;
+- Versão própria do favicon em 16 px: nesse tamanho o símbolo atual fica ilegível;
+- Área de proteção e tamanhos mínimos foram definidos nesta entrega, a partir das proporções do manual v3.1. Não estavam no manual aprovado;
+- Não há arquivos .ai ou .psd. O SVG e o PDF abrem no Illustrator, Figma, Inkscape e Affinity.

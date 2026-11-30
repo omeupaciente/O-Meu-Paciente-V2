@@ -1,0 +1,4 @@
+# Aplicativo de pagina unica: toda rota serve o index.html e o React decide
+# qual tela mostrar. Sem esta linha, /p/ABC123 devolve 404 e o paciente nao
+# consegue abrir o formulario.
+/*    /index.html   200

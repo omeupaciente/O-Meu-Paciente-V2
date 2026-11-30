@@ -1,0 +1,25 @@
+{
+  "name": "O Meu Paciente",
+  "short_name": "O Meu Paciente",
+  "theme_color": "#0F3A45",
+  "background_color": "#F3F2EE",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icone-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icone-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icone-app-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

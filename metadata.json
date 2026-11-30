@@ -1,0 +1,6 @@
+{
+  "name": "O Meu Paciente",
+  "description": "Plataforma inteligente de pré-consulta médica, coleta estruturada de dados clínicos e painel de apoio à decisão.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

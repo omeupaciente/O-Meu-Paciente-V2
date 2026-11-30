@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* O Meu Paciente — manual de marca v3.1 tokens */
+    --cor-marca-petroleo: #0F3A45;
+    --cor-marca-abeto-sobrio: #4B6B60;
+    --cor-marca-salvia: #9DB2A9;
+    --cor-marca-petroleo-medio: #2A6478;
+    --cor-marca-barro: #7B4A37;
+    --cor-marca-barro-claro: #C99B89;
+    --cor-neutro-fundo: #F3F2EE;
+    --cor-neutro-superficie: #FBFBF9;
+    --cor-neutro-borda: #E0DFDA;
+    --cor-neutro-apoio: #EBEAE5;
+    --cor-neutro-contorno-campo: #7F8C91;
+    --cor-neutro-texto: #172A30;
+    --cor-neutro-texto-secundario: #586870;
+    --cor-estado-concluido: #3B5C51;
+    --cor-estado-informacao: #2A6478;
+    --cor-estado-atencao: #7A500C;
+    --cor-estado-critico: #A3302B;
+
+    --font-jakarta: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-dm: 'DM Sans', system-ui, sans-serif;
+
+    --raio-campo: 12px;
+    --raio-botao-painel: 10px;
+    --raio-cartao: 12px;
+    --raio-menu: 8px;
+    --raio-pilula: 999px;
+  }
+
+  body {
+    font-family: var(--font-dm);
+    background-color: #F3F2EE;
+    color: #172A30;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-jakarta);
+  }
+}
+
+.font-jakarta {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.font-dm {
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F3F2EE;
+}
+::-webkit-scrollbar-thumb {
+  background: #C8C7C2;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9DB2A9;
+}
