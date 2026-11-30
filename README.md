@@ -46,16 +46,29 @@ Não desenvolver, não melhorar, não citar como entregue:
 
 São telas de protótipo que ainda estão no repositório.
 
-## Estado real (09/11/2026)
+## Plano de Desenvolvimento (Versão 30/11/2026 — 10 etapas em sequência)
 
-- As 5 Edge Functions em `supabase/functions/` estão **escritas, não publicadas**.
-  Nenhuma roda hoje;
-- O banco Supabase tem 17 tabelas com RLS **já ativa**. Não é tarefa pendente;
-- Não existe dado de teste: 0 médicos, 0 convites;
-- O sistema **não funciona de ponta a ponta** ainda.
+O protótipo de todas as telas foi desenvolvido. O roteiro oficial para refinamento, fechamento da programação e publicação do código está registrado em `PLANO_DESENVOLVIMENTO_20261130.md`:
+- Etapa 1: Entrar no sistema (login real, expiração, saída);
+- Etapa 2: Esqueleto do painel (menu, cabeçalho, médico, tokens v3.1, mobile);
+- Etapa 3: Visão geral com a fila (15 itens, busca, status, remoção de arquivados);
+- Etapa 4: Enviar pré-consulta (busca/cadastro CPF, WhatsApp, link);
+- Etapa 5: Formulário do paciente (bloqueio CPF, rascunho, anexos, termo, blindagem de leitura pré-envio);
+- Etapa 6: Ficha do paciente (resumo, respostas, sinais, anexos, visualização médica);
+- Etapa 7: Sinais de atenção programados (endocrinologia, EFCA, geriatria, trava de cadastro);
+- Etapa 8: Administração (gestão de profissionais, auditoria de acesso);
+- Etapa 9: Portas de produção (banco de produção, testes, conferência, domínio);
+- Etapa 10: Direitos do paciente e papel assinado (LGPD, termos, contratos).
 
-As 5 funções são: `patient-open`, `patient-confirm-cpf`, `patient-save-draft`,
-`patient-submit`, `patient-upload-file`.
+Trava de partida: conferir sincronização da maquete (menu 4 itens vs 2 itens) antes da Etapa 2.
+
+## Estado real (30/11/2026)
+
+- Protótipo de todas as telas concluído;
+- 10 etapas de fechamento mapeadas em sequência;
+- As 5 Edge Functions em `supabase/functions/` estão escritas e alinhadas ao schema;
+- Banco Supabase estruturado com RLS e bucket privado de exames.
+
 
 ## Segurança
 
