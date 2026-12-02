@@ -16,6 +16,7 @@ import { PatientsView } from './components/dashboard/PatientsView';
 import { PatientFichaView } from './components/dashboard/PatientFichaView';
 import { ConfiguracoesView } from './components/dashboard/ConfiguracoesView';
 import { FormConfigurationView } from './components/dashboard/FormConfigurationView';
+import { IndicadoresView } from './components/dashboard/IndicadoresView';
 
 import {
   SendPreConsultaModal,
@@ -641,7 +642,7 @@ export default function Dashboard({
                 />
               )}
 
-
+              {activeNav === 'indicators' && <IndicadoresView />}
 
               {activeNav === 'settings' &&
                 (editingForm ? (

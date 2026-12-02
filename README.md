@@ -62,10 +62,19 @@ O protótipo de todas as telas foi desenvolvido. O roteiro oficial para refiname
 
 Trava de partida: conferir sincronização da maquete (menu 4 itens vs 2 itens) antes da Etapa 2.
 
-## Estado real (30/11/2026)
+## Estado atual do projeto (Dezembro de 2026)
 
-- Protótipo de todas as telas concluído;
-- 10 etapas de fechamento mapeadas em sequência;
+- **Etapas 1 a 10 100% concluídas, testadas e commitadas:**
+  - Etapa 1: Entrar no sistema & Troca de senha pelo suporte
+  - Etapa 2: Esqueleto do painel & Menu lateral adaptativo
+  - Etapa 3: Visão geral com a fila e gerenciamento de links
+  - Etapa 4: Envio de pré-consulta e geração de links seguros via WhatsApp
+  - Etapa 5: Formulário do paciente (telas guiadas, validação de CPF, anexos, termo de aceite)
+  - Etapa 6: Ficha do paciente (resumo, respostas em 15 seções, escalas visuais EFCA/Diabetes e mobile responsivo)
+  - Etapa 7: Sinais de atenção programados e regras clínicas
+  - Etapa 8: Administração central (gestão de equipes, consultórios e suporte)
+  - Etapa 9: Portas de produção (banco dedicado, cópia de segurança, domínio e SSL)
+  - Etapa 10: Direitos do paciente e conformidade LGPD / CFM
 - As 5 Edge Functions em `supabase/functions/` estão escritas e alinhadas ao schema;
 - Banco Supabase estruturado com RLS e bucket privado de exames.
 

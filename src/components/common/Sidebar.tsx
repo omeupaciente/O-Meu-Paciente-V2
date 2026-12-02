@@ -7,10 +7,13 @@ import {
   LogOut,
   X,
   ChevronRight,
+  Users,
+  BarChart3,
+  Settings,
 } from 'lucide-react';
 import { Doctor } from '../../types/patient';
 
-export type NavItem = 'overview' | 'admin' | 'patients' | 'settings';
+export type NavItem = 'overview' | 'admin' | 'patients' | 'settings' | 'indicators';
 
 interface SidebarProps {
   activeNav: NavItem;
@@ -151,7 +154,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             NAVEGAÇÃO
           </div>
 
-          {/* 1. Visão Geral (Active) */}
+          {/* 1. Visão Geral */}
           <button
             type="button"
             onClick={() => {
@@ -175,7 +178,64 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </button>
 
-          {/* 2. Administração */}
+          {/* 2. Pacientes */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveNav('patients');
+              onCloseMobileDrawer?.();
+            }}
+            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium font-dm transition-all cursor-pointer ${
+              activeNav === 'patients'
+                ? 'bg-[#1E5767] text-white font-semibold'
+                : 'text-[#C5D5D2] hover:bg-[#184855] hover:text-white'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Users className="w-4 h-4 text-[#9DB2A9] shrink-0" />
+              <span className="text-[13px]">Pacientes</span>
+            </div>
+          </button>
+
+          {/* 3. Indicadores */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveNav('indicators');
+              onCloseMobileDrawer?.();
+            }}
+            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium font-dm transition-all cursor-pointer ${
+              activeNav === 'indicators'
+                ? 'bg-[#1E5767] text-white font-semibold'
+                : 'text-[#C5D5D2] hover:bg-[#184855] hover:text-white'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <BarChart3 className="w-4 h-4 text-[#9DB2A9] shrink-0" />
+              <span className="text-[13px]">Indicadores</span>
+            </div>
+          </button>
+
+          {/* 4. Configurações */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveNav('settings');
+              onCloseMobileDrawer?.();
+            }}
+            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium font-dm transition-all cursor-pointer ${
+              activeNav === 'settings'
+                ? 'bg-[#1E5767] text-white font-semibold'
+                : 'text-[#C5D5D2] hover:bg-[#184855] hover:text-white'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Settings className="w-4 h-4 text-[#9DB2A9] shrink-0" />
+              <span className="text-[13px]">Configurações</span>
+            </div>
+          </button>
+
+          {/* 5. Administração */}
           <Link
             to="/admin"
             onClick={() => onCloseMobileDrawer?.()}
