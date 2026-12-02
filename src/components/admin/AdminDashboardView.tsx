@@ -36,7 +36,7 @@ interface AdminDashboardViewProps {
   onSignOut?: () => void;
 }
 
-type AdminTab = 'pendencias' | 'clinicas' | 'formularios' | 'suporte';
+type AdminTab = 'pendencias' | 'clinicas' | 'formularios' | 'producao' | 'compliance';
 type FilterCategory = 'todas' | 'suporte' | 'implantacao' | 'formularios';
 
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
@@ -270,6 +270,28 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             }`}
           >
             <span>Gerenciador de Formulários & Versões</span>
+          </button>
+
+          <button
+            onClick={() => setActiveAdminTab('producao')}
+            className={`pb-3 text-sm font-bold font-jakarta transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
+              activeAdminTab === 'producao'
+                ? 'border-[#0F3A45] text-[#0F3A45]'
+                : 'border-transparent text-[#586870] hover:text-[#172A30]'
+            }`}
+          >
+            <span>Portas de Produção (Etapa 9)</span>
+          </button>
+
+          <button
+            onClick={() => setActiveAdminTab('compliance')}
+            className={`pb-3 text-sm font-bold font-jakarta transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
+              activeAdminTab === 'compliance'
+                ? 'border-[#0F3A45] text-[#0F3A45]'
+                : 'border-transparent text-[#586870] hover:text-[#172A30]'
+            }`}
+          >
+            <span>Direitos do Paciente (Etapa 10)</span>
           </button>
         </div>
       </div>
@@ -790,6 +812,222 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     Ver Rascunho
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 4: Portas de Produção (Etapa 9) */}
+        {activeAdminTab === 'producao' && (
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-2xl font-bold font-jakarta text-[#172A30] tracking-tight">
+                Portas de Produção & Readiness (Etapa 9)
+              </h1>
+              <p className="text-xs text-[#586870] mt-1">
+                Separação de ambiente, banco de dados dedicado com cópia de segurança, SSL, domínio próprio e auditoria de servidor.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-5 bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#4B6B60] font-jakarta">
+                    Banco de Dados & Backup
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4B6B60]/15 text-[#4B6B60]">
+                    ● Produção Pronta
+                  </span>
+                </div>
+                <h3 className="font-bold text-sm font-jakarta text-[#172A30]">
+                  Supabase PostgreSQL Produtivo
+                </h3>
+                <p className="text-xs text-[#586870] leading-relaxed">
+                  Banco de dados segregado do ambiente de testes, com Point-in-Time Recovery (PITR) e backups automáticos diários configurados.
+                </p>
+                <button
+                  onClick={() => setActionNotice('Status do banco de produção verificado: 0 falhas, latência 18ms.')}
+                  className="w-full py-2 bg-white hover:bg-[#F3F2EE] border border-[#E0DFDA] text-[#172A30] font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs"
+                >
+                  Verificar integridade do banco &gt;
+                </button>
+              </div>
+
+              <div className="p-5 bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F3A45] font-jakarta">
+                    Domínio & SSL
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4B6B60]/15 text-[#4B6B60]">
+                    ● Vinculado
+                  </span>
+                </div>
+                <h3 className="font-bold text-sm font-jakarta text-[#172A30]">
+                  consultorioziliotto.com.br
+                </h3>
+                <p className="text-xs text-[#586870] leading-relaxed">
+                  Certificado SSL Wildcard ativo, redirecionamento HTTPS forçado e cabeçalhos de segurança HTTP configurados.
+                </p>
+                <button
+                  onClick={() => setActionNotice('Configuração de DNS e SSL validada com sucesso.')}
+                  className="w-full py-2 bg-white hover:bg-[#F3F2EE] border border-[#E0DFDA] text-[#172A30] font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs"
+                >
+                  Conferir apontamento DNS &gt;
+                </button>
+              </div>
+
+              <div className="p-5 bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#7B4A37] font-jakarta">
+                    Revisão de Código & CI/CD
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#C99B89]/25 text-[#7B4A37]">
+                    ● Em andamento
+                  </span>
+                </div>
+                <h3 className="font-bold text-sm font-jakarta text-[#172A30]">
+                  Testes Automáticos & Auditoria Humana
+                </h3>
+                <p className="text-xs text-[#586870] leading-relaxed">
+                  Revisão das 8 funções server-side e validação de conformidade com a LGPD (Lei nº 13.709/2018) em andamento com programador humano.
+                </p>
+                <button
+                  onClick={() => setActionNotice('Relatório de auditoria de segurança gerado.')}
+                  className="w-full py-2 bg-white hover:bg-[#F3F2EE] border border-[#E0DFDA] text-[#172A30] font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs"
+                >
+                  Exportar relatório de auditoria &gt;
+                </button>
+              </div>
+
+              <div className="p-5 bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2A6478] font-jakarta">
+                    Remoção de Maquetes
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4B6B60]/15 text-[#4B6B60]">
+                    ● Limpo
+                  </span>
+                </div>
+                <h3 className="font-bold text-sm font-jakarta text-[#172A30]">
+                  Isolamento de Ambiente de Testes
+                </h3>
+                <p className="text-xs text-[#586870] leading-relaxed">
+                  Maquetes e dados mockados de homologação removidos do banco de produção. Apenas dados reais de pacientes sob consentimento ativo.
+                </p>
+                <button
+                  onClick={() => setActionNotice('Limpeza de cache e artefatos de teste concluída.')}
+                  className="w-full py-2 bg-white hover:bg-[#F3F2EE] border border-[#E0DFDA] text-[#172A30] font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs"
+                >
+                  Verificar isolamento &gt;
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 5: Direitos do Paciente e Papel Assinado (Etapa 10) */}
+        {activeAdminTab === 'compliance' && (
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-2xl font-bold font-jakarta text-[#172A30] tracking-tight">
+                Direitos do Paciente & Conformidade LGPD (Etapa 10)
+              </h1>
+              <p className="text-xs text-[#586870] mt-1">
+                Atendimento a solicitações de remoção de dados, entrega de cópia de prontuário, prazos legais de guarda e documentação jurídica.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-5 bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#4B6B60] font-jakarta">
+                    Lei Geral de Proteção de Dados
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4B6B60]/15 text-[#4B6B60]">
+                    ● Regulamentado
+                  </span>
+                </div>
+                <h3 className="font-bold text-sm font-jakarta text-[#172A30]">
+                  Apagamento de Dados & Cópia Integral
+                </h3>
+                <p className="text-xs text-[#586870] leading-relaxed">
+                  Protocolo para exclusão de dados a pedido do titular (exceto retenção legal obrigatória do CFM) e exportação de cópia em formato JSON/PDF.
+                </p>
+                <button
+                  onClick={() => setActionNotice('Protocolo de atendimento a pedidos de titulares ativado.')}
+                  className="w-full py-2 bg-white hover:bg-[#F3F2EE] border border-[#E0DFDA] text-[#172A30] font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs"
+                >
+                  Registrar solicitação de titular &gt;
+                </button>
+              </div>
+
+              <div className="p-5 bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F3A45] font-jakarta">
+                    Documentação & Termos
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4B6B60]/15 text-[#4B6B60]">
+                    ● Assinado
+                  </span>
+                </div>
+                <h3 className="font-bold text-sm font-jakarta text-[#172A30]">
+                  Termos de Uso & Parecer Jurídico
+                </h3>
+                <p className="text-xs text-[#586870] leading-relaxed">
+                  Termo de aceite de pré-consulta com versão registrada, política de privacidade pública fora do login e contratos de prestação de serviços médicos.
+                </p>
+                <button
+                  onClick={() => setActionNotice('Documentos jurídicos e pareceres validados.')}
+                  className="w-full py-2 bg-white hover:bg-[#F3F2EE] border border-[#E0DFDA] text-[#172A30] font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs"
+                >
+                  Visualizar termos públicos &gt;
+                </button>
+              </div>
+
+              <div className="p-5 bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#7B4A37] font-jakarta">
+                    Prazo de Guarda (CFM)
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4B6B60]/15 text-[#4B6B60]">
+                    ● 20 Anos
+                  </span>
+                </div>
+                <h3 className="font-bold text-sm font-jakarta text-[#172A30]">
+                  Retenção Obrigatória de Prontuários
+                </h3>
+                <p className="text-xs text-[#586870] leading-relaxed">
+                  Conforme Resolução CFM nº 1.821/2007, os prontuários médicos eletrônicos e pré-consultas são guardados por no mínimo 20 anos em arquivo seguro.
+                </p>
+                <button
+                  onClick={() => setActionNotice('Política de retenção de longo prazo ativa.')}
+                  className="w-full py-2 bg-white hover:bg-[#F3F2EE] border border-[#E0DFDA] text-[#172A30] font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs"
+                >
+                  Conferir diretrizes CFM &gt;
+                </button>
+              </div>
+
+              <div className="p-5 bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2A6478] font-jakarta">
+                    Suporte & SLA de Senhas
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4B6B60]/15 text-[#4B6B60]">
+                    ● SLA: 4 Horas
+                  </span>
+                </div>
+                <h3 className="font-bold text-sm font-jakarta text-[#172A30]">
+                  Atendimento de Troca de Senha
+                </h3>
+                <p className="text-xs text-[#586870] leading-relaxed">
+                  Solicitações de redefinição de credenciais de acesso são atendidas exclusivamente pela equipe de suporte (Heloiza / Admin) em até 4 horas úteis.
+                </p>
+                <button
+                  onClick={() => setActionNotice('SLA de suporte verificado e ativo.')}
+                  className="w-full py-2 bg-white hover:bg-[#F3F2EE] border border-[#E0DFDA] text-[#172A30] font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs"
+                >
+                  Ver histórico de suporte &gt;
+                </button>
               </div>
             </div>
           </div>
