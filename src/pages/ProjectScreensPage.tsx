@@ -43,6 +43,7 @@ import { WhatsappInboxView } from '../components/dashboard/WhatsappInboxView';
 import { WhatsappRecepcaoTab } from '../components/dashboard/WhatsappRecepcaoTab';
 import { AppDiabetesView } from '../components/dashboard/diabetes/AppDiabetesView';
 import { EfcaEvaluationView } from '../components/dashboard/EfcaEvaluationView';
+import { EscalasComparisonView } from '../components/dashboard/EscalasComparisonView';
 import { ConfiguracoesView } from '../components/dashboard/ConfiguracoesView';
 import { FormConfigurationView } from '../components/dashboard/FormConfigurationView';
 import { BrandKitModal } from '../components/modals/BrandKitModal';
@@ -67,8 +68,14 @@ export type ProjectScreenId =
   | 'admin'
   | 'login'
   | 'overview'
+  | 'overview_mobile'
+  | 'overview_estados'
   | 'patients'
   | 'ficha'
+  | 'ficha_completas'
+  | 'ficha_mobile_resumo'
+  | 'ficha_mobile_completas'
+  | 'ficha_escalas'
   | 'preconsulta'
   | 'exames'
   | 'indicadores'
@@ -159,9 +166,15 @@ export const ProjectScreensPage: React.FC<ProjectScreensPageProps> = ({
     {
       title: 'Painel do Consultório',
       items: [
-        { id: 'overview', label: 'Visão geral', icon: LayoutDashboard },
+        { id: 'overview', label: 'Visão geral (Computador)', icon: LayoutDashboard },
+        { id: 'overview_mobile', label: 'Visão geral (Celular 390px)', icon: Smartphone },
+        { id: 'overview_estados', label: 'Visão geral (4 Estados)', icon: AlertTriangle },
         { id: 'patients', label: 'Pacientes', icon: Users },
-        { id: 'ficha', label: 'Ficha do Paciente', icon: UserCheck },
+        { id: 'ficha', label: 'Ficha · Resumo (Computador)', icon: UserCheck },
+        { id: 'ficha_completas', label: 'Ficha · Respostas completas (Computador)', icon: ClipboardList },
+        { id: 'ficha_mobile_resumo', label: 'Ficha · Resumo (Celular 390px)', icon: Smartphone },
+        { id: 'ficha_mobile_completas', label: 'Ficha · Respostas completas (Celular 390px)', icon: Smartphone },
+        { id: 'ficha_escalas', label: 'Escalas · 3 Formas de Mostrar', icon: Scale },
         { id: 'preconsulta', label: 'Pré-Consulta', icon: ClipboardList },
         { id: 'exames', label: 'Exames', icon: FileText },
         { id: 'indicadores', label: 'Indicadores', icon: BarChart3 },
@@ -311,8 +324,21 @@ export const ProjectScreensPage: React.FC<ProjectScreensPageProps> = ({
             className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#F3F2EE] text-[#0F3A45] text-xs font-bold hover:bg-white transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Voltar ao modo cliente (/)</span>
+            <span>Voltar à página inicial (/)</span>
           </Link>
+          <button
+            type="button"
+            onClick={() => {
+              try {
+                window.sessionStorage.setItem('omp_demo_authenticated', 'true');
+              } catch {}
+              navigate('/');
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#2A6478] hover:bg-[#34768D] text-white text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <LayoutDashboard className="w-3.5 h-3.5 text-white" />
+            <span>Abrir Painel Interativo</span>
+          </button>
           <button
             type="button"
             onClick={handleExportScreenPng}
@@ -426,9 +452,7 @@ export const ProjectScreensPage: React.FC<ProjectScreensPageProps> = ({
         {activeScreen === 'login' && (
           <LoginPage
             onLoginSuccess={() => setActiveScreen('overview')}
-            onEnterDemo={() => setActiveScreen('overview')}
-            onEnterAdminDemo={() => setActiveScreen('admin')}
-            onOpenAllScreens={() => setActiveScreen('overview')}
+            onBackToHome={() => setActiveScreen('overview')}
           />
         )}
 
@@ -438,8 +462,128 @@ export const ProjectScreensPage: React.FC<ProjectScreensPageProps> = ({
             records={doctorRecords}
             onSelectPatient={() => setActiveScreen('ficha')}
             onOpenSendModal={() => setShowSendModal(true)}
-            onOpenPatientSimulator={() => setTestingFormId(nutrologiaForm.id)}
           />
+        )}
+
+        {activeScreen === 'overview_mobile' && (
+          <div className="p-6 md:p-8 flex flex-col items-center">
+            <div className="w-[390px] h-[844px] shrink-0 rounded-[34px] border-[3px] border-[#172A30] bg-[#F3F2EE] shadow-xl overflow-hidden flex flex-col">
+              {/* Mobile top app bar (Visão geral · celular) */}
+              <div className="bg-[#0F3A45] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-10 border-b border-[#194C5A]">
+                <div className="flex items-center gap-3">
+                  <div className="p-1 -ml-1 text-white">
+                    <LayoutDashboard className="w-5 h-5" />
+                  </div>
+                  <img
+                    src="/brand/o-meu-paciente-marca/logo/svg/logo-horizontal-negativo.svg"
+                    alt="O Meu Paciente"
+                    className="h-6 w-auto object-contain"
+                  />
+                </div>
+              </div>
+              <div className="flex-1 overflow-y-auto">
+                <OverviewView
+                  doctor={selectedDoctor}
+                  records={doctorRecords}
+                  onSelectPatient={() => setActiveScreen('ficha')}
+                  onOpenSendModal={() => setShowSendModal(true)}
+                />
+              </div>
+            </div>
+            <p className="mt-3 text-xs text-[#586870] font-dm text-center">
+              Visão geral no celular (iPhone 14 · 390×844) conforme desenho oficial Visão geral · celular.
+            </p>
+          </div>
+        )}
+
+        {activeScreen === 'overview_estados' && (
+          <div className="p-6 md:p-8 max-w-6xl mx-auto space-y-8 font-dm">
+            <div className="pb-4 border-b border-[#E0DFDA]">
+              <h1 className="text-2xl font-bold font-jakarta text-[#0F3A45]">
+                Visão geral — 4 Estados do Design
+              </h1>
+              <p className="text-xs text-[#586870] mt-1">
+                Conforme arte oficial Visão geral · estados (1. Primeiro dia, 2. Busca sem resultado, 3. Carregando, 4. Erro ao carregar).
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Estado 1: Primeiro Dia */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#0F3A45]">
+                    1 · Primeiro dia — Nenhuma pré-consulta
+                  </span>
+                  <span className="text-[11px] text-[#586870]">Sem cartões nem busca</span>
+                </div>
+                <div className="border border-[#E0DFDA] rounded-2xl bg-[#F3F2EE] p-4 overflow-hidden">
+                  <OverviewView
+                    doctor={selectedDoctor}
+                    records={[]}
+                    onSelectPatient={() => {}}
+                    onOpenSendModal={() => setShowSendModal(true)}
+                  />
+                </div>
+              </div>
+
+              {/* Estado 2: Busca sem resultado */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#0F3A45]">
+                    2 · Busca sem resultado
+                  </span>
+                  <span className="text-[11px] text-[#586870]">Cartões e totais visíveis</span>
+                </div>
+                <div className="border border-[#E0DFDA] rounded-2xl bg-[#F3F2EE] p-4 overflow-hidden">
+                  <OverviewView
+                    doctor={selectedDoctor}
+                    records={doctorRecords}
+                    onSelectPatient={() => {}}
+                    onOpenSendModal={() => setShowSendModal(true)}
+                  />
+                </div>
+              </div>
+
+              {/* Estado 3: Carregando */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#0F3A45]">
+                    3 · Carregando (Skeleton acessível)
+                  </span>
+                  <span className="text-[11px] text-[#586870]">Sem animação com reduzir movimento</span>
+                </div>
+                <div className="border border-[#E0DFDA] rounded-2xl bg-[#F3F2EE] p-4 overflow-hidden">
+                  <OverviewView
+                    doctor={selectedDoctor}
+                    records={doctorRecords}
+                    isLoading={true}
+                    onSelectPatient={() => {}}
+                    onOpenSendModal={() => setShowSendModal(true)}
+                  />
+                </div>
+              </div>
+
+              {/* Estado 4: Erro ao carregar */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#A3302B]">
+                    4 · Erro ao carregar
+                  </span>
+                  <span className="text-[11px] text-[#586870]">Ação de tentar de novo</span>
+                </div>
+                <div className="border border-[#E0DFDA] rounded-2xl bg-[#F3F2EE] p-4 overflow-hidden">
+                  <OverviewView
+                    doctor={selectedDoctor}
+                    records={doctorRecords}
+                    loadError="Erro de conexão com o banco de dados."
+                    onRetryLoad={() => setActiveScreen('overview')}
+                    onSelectPatient={() => {}}
+                    onOpenSendModal={() => setShowSendModal(true)}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         )}
 
         {activeScreen === 'patients' && (
@@ -458,10 +602,98 @@ export const ProjectScreensPage: React.FC<ProjectScreensPageProps> = ({
           <PatientFichaView
             record={sampleRecord}
             doctor={selectedDoctor}
+            initialTab="resumo"
             onBack={() => setActiveScreen('patients')}
             onToggleViewed={() => {}}
             onDiscardRecord={() => {}}
           />
+        )}
+
+        {activeScreen === 'ficha_completas' && sampleRecord && (
+          <PatientFichaView
+            record={sampleRecord}
+            doctor={selectedDoctor}
+            initialTab="completas"
+            onBack={() => setActiveScreen('patients')}
+            onToggleViewed={() => {}}
+            onDiscardRecord={() => {}}
+          />
+        )}
+
+        {activeScreen === 'ficha_mobile_resumo' && sampleRecord && (
+          <div className="p-4 sm:p-6 md:p-8 flex flex-col items-center">
+            <div className="w-[390px] max-w-full h-[min(844px,calc(100vh-120px))] rounded-[36px] border-[6px] border-[#172A30] bg-[#F3F2EE] shadow-2xl overflow-hidden flex flex-col">
+              {/* Mobile App Top Header */}
+              <div className="bg-[#0F3A45] text-white px-4 py-3 flex items-center justify-between shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveScreen('overview_mobile')}
+                  className="inline-flex items-center gap-1.5 text-xs text-white hover:text-[#9DB2A9] cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Pacientes</span>
+                </button>
+                <img
+                  src="/brand/o-meu-paciente-marca/logo/svg/logo-horizontal-negativo.svg"
+                  alt="O Meu Paciente"
+                  className="h-5 w-auto object-contain"
+                />
+              </div>
+              <div className="flex-1 overflow-y-auto">
+                <PatientFichaView
+                  record={sampleRecord}
+                  doctor={selectedDoctor}
+                  initialTab="resumo"
+                  onBack={() => setActiveScreen('overview_mobile')}
+                  onToggleViewed={() => {}}
+                  onDiscardRecord={() => {}}
+                />
+              </div>
+            </div>
+            <p className="mt-3 text-xs text-[#586870] font-dm text-center">
+              Ficha · Resumo no celular (iPhone 14 · 390×844) conforme arte oficial Resumo · celular.
+            </p>
+          </div>
+        )}
+
+        {activeScreen === 'ficha_mobile_completas' && sampleRecord && (
+          <div className="p-4 sm:p-6 md:p-8 flex flex-col items-center">
+            <div className="w-[390px] max-w-full h-[min(844px,calc(100vh-120px))] rounded-[36px] border-[6px] border-[#172A30] bg-[#F3F2EE] shadow-2xl overflow-hidden flex flex-col">
+              {/* Mobile App Top Header */}
+              <div className="bg-[#0F3A45] text-white px-4 py-3 flex items-center justify-between shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveScreen('overview_mobile')}
+                  className="inline-flex items-center gap-1.5 text-xs text-white hover:text-[#9DB2A9] cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Pacientes</span>
+                </button>
+                <img
+                  src="/brand/o-meu-paciente-marca/logo/svg/logo-horizontal-negativo.svg"
+                  alt="O Meu Paciente"
+                  className="h-5 w-auto object-contain"
+                />
+              </div>
+              <div className="flex-1 overflow-y-auto">
+                <PatientFichaView
+                  record={sampleRecord}
+                  doctor={selectedDoctor}
+                  initialTab="completas"
+                  onBack={() => setActiveScreen('overview_mobile')}
+                  onToggleViewed={() => {}}
+                  onDiscardRecord={() => {}}
+                />
+              </div>
+            </div>
+            <p className="mt-3 text-xs text-[#586870] font-dm text-center">
+              Ficha · Respostas completas no celular com sanfonas conforme Respostas completas · celular.
+            </p>
+          </div>
+        )}
+
+        {activeScreen === 'ficha_escalas' && (
+          <EscalasComparisonView onBack={() => setActiveScreen('ficha')} />
         )}
 
         {activeScreen === 'preconsulta' && (

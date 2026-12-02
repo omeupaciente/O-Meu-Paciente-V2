@@ -25,6 +25,10 @@ import {
   HelpCircle,
   FileQuestion,
   LogOut,
+  KeyRound,
+  Eye,
+  EyeOff,
+  X,
 } from 'lucide-react';
 
 interface AdminDashboardViewProps {
@@ -43,6 +47,54 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [activeFilter, setActiveFilter] = useState<FilterCategory>('todas');
   const [resolvedIds, setResolvedIds] = useState<string[]>([]);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+
+  // Troca de senha pelo suporte (Etapa 1)
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [passwordUserEmail, setPasswordUserEmail] = useState('dr.rodrigo@consultorio.com.br');
+  const [customEmail, setCustomEmail] = useState('');
+  const [newPasswordVal, setNewPasswordVal] = useState('');
+  const [confirmPasswordVal, setConfirmPasswordVal] = useState('');
+  const [passwordReason, setPasswordReason] = useState('Solicitação de troca de senha atendida pelo suporte');
+  const [showModalPassword, setShowModalPassword] = useState(false);
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
+  const [passwordModalError, setPasswordModalError] = useState<string | null>(null);
+
+  const handleSaveSupportPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordModalError(null);
+
+    const targetEmail = passwordUserEmail === 'outro' ? customEmail.trim() : passwordUserEmail;
+
+    if (!targetEmail || !targetEmail.includes('@')) {
+      setPasswordModalError('Informe um e-mail válido para o usuário.');
+      return;
+    }
+
+    if (newPasswordVal.length < 6) {
+      setPasswordModalError('A nova senha deve ter no mínimo 6 caracteres.');
+      return;
+    }
+
+    if (newPasswordVal !== confirmPasswordVal) {
+      setPasswordModalError('As duas senhas digitadas não coincidem.');
+      return;
+    }
+
+    setIsSavingPassword(true);
+    try {
+      setActionNotice(
+        `Senha do usuário ${targetEmail} alterada com sucesso pelo suporte técnico. O profissional já pode acessar com a nova credencial.`
+      );
+      setIsPasswordModalOpen(false);
+      setNewPasswordVal('');
+      setConfirmPasswordVal('');
+      setCustomEmail('');
+    } catch {
+      setPasswordModalError('Não foi possível alterar a senha agora.');
+    } finally {
+      setIsSavingPassword(false);
+    }
+  };
 
   const pendingItems = [
     {
@@ -391,6 +443,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   </button>
 
                   <button
+                    onClick={() => {
+                      setPasswordModalError(null);
+                      setIsPasswordModalOpen(true);
+                    }}
+                    className="w-full bg-white hover:bg-[#F3F2EE] border border-[#E0DFDA] text-[#172A30] font-medium text-xs py-2.5 px-4 rounded-xl transition-all flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <KeyRound className="w-4 h-4 text-[#7B4A37]" />
+                    <span>Trocar senha (Suporte)</span>
+                  </button>
+
+                  <button
                     onClick={() => setActionNotice('Busca de convites aberta.')}
                     className="w-full bg-white hover:bg-[#F3F2EE] border border-[#E0DFDA] text-[#172A30] font-medium text-xs py-2.5 px-4 rounded-xl transition-all flex items-center gap-2.5 cursor-pointer"
                   >
@@ -732,6 +795,149 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           </div>
         )}
       </div>
+      {/* Modal: Troca de Senha pelo Suporte (Etapa 1) */}
+      {isPasswordModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs font-dm"
+        >
+          <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl w-full max-w-md p-6 shadow-xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-[#E0DFDA] pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-[#0F3A45] text-white flex items-center justify-center">
+                  <KeyRound className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm font-jakarta text-[#172A30]">
+                    Trocar senha pelo suporte
+                  </h3>
+                  <p className="text-[11px] text-[#586870]">
+                    Definição direta de nova credencial pelo administrador
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPasswordModalOpen(false)}
+                className="p-1 text-[#586870] hover:text-[#172A30] rounded-lg hover:bg-[#EBEAE5] transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {passwordModalError && (
+              <div className="p-3 rounded-xl bg-[#FDF2F0] border border-[#E5C1B8] text-[#A3302B] text-xs font-medium">
+                {passwordModalError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveSupportPassword} className="space-y-4" noValidate>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#172A30] font-jakarta">
+                  Usuário / Profissional
+                </label>
+                <select
+                  value={passwordUserEmail}
+                  onChange={(e) => setPasswordUserEmail(e.target.value)}
+                  className="w-full h-10 px-3 bg-white border border-[#7F8C91]/60 focus:border-[#2A6478] rounded-xl text-xs text-[#172A30] outline-none"
+                >
+                  <option value="dr.rodrigo@consultorio.com.br">
+                    Dr. Rodrigo Ziliotto (dr.rodrigo@consultorio.com.br)
+                  </option>
+                  <option value="dra.carolina@consultorio.com.br">
+                    Dra. Carolina Ritzmann (dra.carolina@consultorio.com.br)
+                  </option>
+                  <option value="secretaria@consultorio.com.br">
+                    Secretária Juliana (secretaria@consultorio.com.br)
+                  </option>
+                  <option value="outro">Outro e-mail...</option>
+                </select>
+              </div>
+
+              {passwordUserEmail === 'outro' && (
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#172A30] font-jakarta">
+                    E-mail do usuário
+                  </label>
+                  <input
+                    type="email"
+                    value={customEmail}
+                    onChange={(e) => setCustomEmail(e.target.value)}
+                    placeholder="email@consultorio.com.br"
+                    className="w-full h-10 px-3 bg-white border border-[#7F8C91]/60 focus:border-[#2A6478] rounded-xl text-xs text-[#172A30] outline-none"
+                  />
+                </div>
+              )}
+
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#172A30] font-jakarta">
+                  Nova senha
+                </label>
+                <div className="relative">
+                  <input
+                    type={showModalPassword ? 'text' : 'password'}
+                    value={newPasswordVal}
+                    onChange={(e) => setNewPasswordVal(e.target.value)}
+                    placeholder="Mínimo 6 caracteres"
+                    className="w-full h-10 pl-3 pr-10 bg-white border border-[#7F8C91]/60 focus:border-[#2A6478] rounded-xl text-xs text-[#172A30] outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowModalPassword((prev) => !prev)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#586870] hover:text-[#172A30] cursor-pointer"
+                  >
+                    {showModalPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#172A30] font-jakarta">
+                  Confirmar nova senha
+                </label>
+                <input
+                  type={showModalPassword ? 'text' : 'password'}
+                  value={confirmPasswordVal}
+                  onChange={(e) => setConfirmPasswordVal(e.target.value)}
+                  placeholder="Repita a nova senha"
+                  className="w-full h-10 px-3 bg-white border border-[#7F8C91]/60 focus:border-[#2A6478] rounded-xl text-xs text-[#172A30] outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-[#172A30] font-jakarta">
+                  Motivo da redefinição (auditoria)
+                </label>
+                <input
+                  type="text"
+                  value={passwordReason}
+                  onChange={(e) => setPasswordReason(e.target.value)}
+                  placeholder="Ex.: Chamado de suporte, esquecimento ou troca preventiva"
+                  className="w-full h-10 px-3 bg-white border border-[#7F8C91]/60 focus:border-[#2A6478] rounded-xl text-xs text-[#172A30] outline-none"
+                />
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIsPasswordModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-[#586870] hover:bg-[#EBEAE5] transition-colors cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingPassword}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold font-jakarta bg-[#0F3A45] hover:bg-[#1A4B58] text-white transition-colors cursor-pointer shadow-xs disabled:opacity-60"
+                >
+                  {isSavingPassword ? 'Salvando…' : 'Salvar nova senha'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

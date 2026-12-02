@@ -3,31 +3,25 @@ import { Routes, Route, useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import Dashboard from './Dashboard';
 import { LoginPage } from './pages/LoginPage';
+import { NeutralHomePage } from './pages/NeutralHomePage';
 import { PatientPage } from './pages/patient/PatientPage';
 import { ProjectScreensPage } from './pages/ProjectScreensPage';
 import { PatientMobileAppPage } from './pages/PatientMobileAppPage';
 import { isSupabaseConfigured, supabase } from './lib/supabaseClient';
 
-const DEMO_AUTH_KEY = 'omp_demo_authenticated';
-
-function readDemoAuth(): boolean {
-  try {
-    return window.sessionStorage.getItem(DEMO_AUTH_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
 export default function App() {
   const navigate = useNavigate();
-  const canUseDemo = !isSupabaseConfigured || import.meta.env.DEV;
   const [session, setSession] = useState<Session | null>(null);
   const [authChecked, setAuthChecked] = useState<boolean>(!isSupabaseConfigured);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState<boolean>(false);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState<boolean>(false);
-  const [demoAuthenticated, setDemoAuthenticated] = useState<boolean>(() =>
-    canUseDemo ? readDemoAuth() : false
-  );
+  const [isDemoAuth, setIsDemoAuth] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem('omp_demo_authenticated') === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
@@ -101,47 +95,43 @@ export default function App() {
     };
   }, [session?.user?.id]);
 
-  const handleEnterDemo = () => {
-    try {
-      window.sessionStorage.setItem(DEMO_AUTH_KEY, 'true');
-    } catch {
-      // Ignore storage failures
-    }
-    setIsPasswordRecovery(false);
-    setDemoAuthenticated(true);
-  };
-
-  const handleEnterAdminDemo = () => {
-    handleEnterDemo();
-    navigate('/admin');
-  };
-
-  const handleOpenAllScreens = () => {
-    navigate('/telas');
-  };
-
   const handleSignOut = async () => {
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
       setSession(null);
     }
     try {
-      window.sessionStorage.removeItem(DEMO_AUTH_KEY);
+      window.sessionStorage.removeItem('omp_demo_authenticated');
     } catch {
-      // Ignore storage failures
+      // Ignore storage errors
     }
+    setIsDemoAuth(false);
     setIsPasswordRecovery(false);
     setIsPlatformAdmin(false);
-    setDemoAuthenticated(false);
+    navigate('/');
   };
 
-  const isAuthenticated = isSupabaseConfigured
-    ? Boolean(session) || (canUseDemo && demoAuthenticated)
-    : demoAuthenticated;
+  const handleLoginSuccess = (nextSession?: Session | null) => {
+    setIsPasswordRecovery(false);
+    if (nextSession) {
+      setSession(nextSession);
+    }
+    navigate('/');
+  };
 
-  const showLoginScreen = !isAuthenticated || (isPasswordRecovery && !demoAuthenticated);
+  const handleDemoLogin = () => {
+    try {
+      window.sessionStorage.setItem('omp_demo_authenticated', 'true');
+    } catch {
+      // Ignore storage errors
+    }
+    setIsDemoAuth(true);
+    navigate('/');
+  };
 
-  const protectedFallback = !authChecked ? (
+  const isAuthenticated = Boolean(session) || isDemoAuth;
+
+  const loadingSpinner = (
     <div className="min-h-[100dvh] bg-[#F3F2EE] flex items-center justify-center">
       <div
         role="status"
@@ -149,51 +139,98 @@ export default function App() {
         className="w-8 h-8 border-3 border-[#E0DFDA] border-t-[#0F3A45] rounded-full animate-spin"
       />
     </div>
-  ) : showLoginScreen ? (
-    <LoginPage
-      initialMode={isPasswordRecovery ? 'update_password' : 'login'}
-      onLoginSuccess={(nextSession) => {
-        setIsPasswordRecovery(false);
-        if (nextSession) {
-          setSession(nextSession);
-        } else if (canUseDemo) {
-          handleEnterDemo();
-        }
-      }}
-      onPasswordUpdated={() => {
-        setIsPasswordRecovery(false);
-      }}
-      onCancelRecovery={handleSignOut}
-      onEnterDemo={canUseDemo ? handleEnterDemo : undefined}
-      onEnterAdminDemo={canUseDemo ? handleEnterAdminDemo : undefined}
-      onOpenAllScreens={canUseDemo ? handleOpenAllScreens : undefined}
-    />
-  ) : (
-    <Dashboard
-      userEmail={session?.user?.email ?? null}
-      isPlatformAdmin={isPlatformAdmin}
-      showDevShortcuts={canUseDemo}
-      onSignOut={handleSignOut}
-    />
   );
+
+  if (!authChecked) {
+    return loadingSpinner;
+  }
+
+  const activeEmail = session?.user?.email ?? (isDemoAuth ? 'equipe@consultorio.com.br' : null);
+  const activeIsAdmin = isPlatformAdmin || isDemoAuth;
 
   return (
     <Routes>
+      {/* Patient mobile views */}
       <Route path="/app-paciente" element={<PatientMobileAppPage />} />
       <Route path="/app" element={<PatientMobileAppPage />} />
       <Route path="/p/:token" element={<PatientPage />} />
-      <Route path="/telas" element={<ProjectScreensPage initialScreen="overview" />} />
+
+      {/* Screen catalog (prototypes gallery) */}
+      <Route path="/telas" element={<ProjectScreensPage initialScreen="overview" onSignOut={handleSignOut} />} />
+
+      {/* Login Screen */}
+      <Route
+        path="/login"
+        element={
+          isAuthenticated && !isPasswordRecovery ? (
+            <Dashboard
+              userEmail={activeEmail}
+              isPlatformAdmin={activeIsAdmin}
+              showDevShortcuts={true}
+              onSignOut={handleSignOut}
+            />
+          ) : (
+            <LoginPage
+              initialMode={isPasswordRecovery ? 'update_password' : 'login'}
+              onLoginSuccess={handleLoginSuccess}
+              onDemoLogin={handleDemoLogin}
+              onPasswordUpdated={() => setIsPasswordRecovery(false)}
+              onCancelRecovery={handleSignOut}
+              onBackToHome={() => navigate('/')}
+            />
+          )
+        }
+      />
+
+      {/* Admin Protected Route */}
       <Route
         path="/admin"
         element={
           isAuthenticated ? (
             <ProjectScreensPage initialScreen="admin" onSignOut={handleSignOut} />
           ) : (
-            protectedFallback
+            <LoginPage
+              onLoginSuccess={handleLoginSuccess}
+              onDemoLogin={handleDemoLogin}
+              onBackToHome={() => navigate('/')}
+            />
           )
         }
       />
-      <Route path="/*" element={protectedFallback} />
+
+      {/* Root Route: Neutral home when logged out, Dashboard when logged in */}
+      <Route
+        path="/"
+        element={
+          isAuthenticated ? (
+            <Dashboard
+              userEmail={activeEmail}
+              isPlatformAdmin={activeIsAdmin}
+              showDevShortcuts={true}
+              onSignOut={handleSignOut}
+            />
+          ) : (
+            <NeutralHomePage />
+          )
+        }
+      />
+
+      {/* Fallback */}
+      <Route
+        path="/*"
+        element={
+          isAuthenticated ? (
+            <Dashboard
+              userEmail={activeEmail}
+              isPlatformAdmin={activeIsAdmin}
+              showDevShortcuts={true}
+              onSignOut={handleSignOut}
+            />
+          ) : (
+            <NeutralHomePage />
+          )
+        }
+      />
     </Routes>
   );
 }

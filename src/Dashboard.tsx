@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import { exportElementToPng } from './lib/exportPagePng';
 import { Doctor, FullPatientRecord, PreConsultaStatus } from './types/patient';
 import { DOCTORS, MOCK_PATIENT_RECORDS } from './data/mockData';
@@ -9,6 +10,7 @@ import {
   ClinicFormDefinition,
 } from './forms/clinicForms';
 import { Sidebar, NavItem } from './components/common/Sidebar';
+import { Header } from './components/common/Header';
 import { OverviewView } from './components/dashboard/OverviewView';
 import { PatientsView } from './components/dashboard/PatientsView';
 import { PatientFichaView } from './components/dashboard/PatientFichaView';
@@ -42,6 +44,7 @@ export default function Dashboard({
   const [selectedPatientRecord, setSelectedPatientRecord] = useState<FullPatientRecord | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isExportingPng, setIsExportingPng] = useState(false);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const captureRef = useRef<HTMLDivElement>(null);
 
   // Load real data from Supabase if configured
@@ -137,26 +140,6 @@ export default function Dashboard({
     };
   }, [selectedDoctor.id]);
 
-  // B13: Expiração de sessão por inatividade (30 minutos) em consultório compartilhado
-  useEffect(() => {
-    let timeoutId: ReturnType<typeof setTimeout>;
-
-    const resetTimer = () => {
-      clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => {
-        handleDisconnect();
-      }, 30 * 60 * 1000);
-    };
-
-    const events = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
-    events.forEach((event) => window.addEventListener(event, resetTimer));
-    resetTimer();
-
-    return () => {
-      clearTimeout(timeoutId);
-      events.forEach((event) => window.removeEventListener(event, resetTimer));
-    };
-  }, []);
 
   // Form Configuration & Test State
   const [clinicForms, setClinicForms] = useState<ClinicFormDefinition[]>(INITIAL_CLINIC_FORMS);
@@ -552,11 +535,6 @@ export default function Dashboard({
           }
         }}
         selectedDoctor={selectedDoctor}
-        setSelectedDoctor={(doc) => {
-          setSelectedDoctor(doc);
-          setSelectedPatientRecord(null);
-          setEditingFormId(null);
-        }}
         onOpenSendModal={() => {
           setResendPatient(null);
           setIsSendModalOpen(true);
@@ -571,8 +549,8 @@ export default function Dashboard({
         showDevShortcuts={showDevShortcuts}
         userEmail={userEmail}
         onSignOut={handleDisconnect}
-        onExportPng={handleExportPng}
-        isExportingPng={isExportingPng}
+        isMobileDrawerOpen={isMobileDrawerOpen}
+        onCloseMobileDrawer={() => setIsMobileDrawerOpen(false)}
       />
 
       {/* Main App Content Area */}
@@ -580,6 +558,43 @@ export default function Dashboard({
         data-export-scroll="true"
         className="flex-1 flex flex-col min-w-0 overflow-y-auto"
       >
+        {/* Mobile Top Bar (as shown in Vis_o_geral___celular_2x_362bdb39.png) */}
+        <div className="md:hidden bg-[#0F3A45] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-[#194C5A]">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsMobileDrawerOpen(true)}
+              className="p-1 -ml-1 text-white hover:bg-[#184855] rounded-lg cursor-pointer"
+              aria-label="Abrir menu lateral"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+            <img
+              src="/brand/o-meu-paciente-marca/logo/svg/logo-horizontal-negativo.svg"
+              alt="O Meu Paciente"
+              className="h-6 w-auto object-contain"
+              onError={(e) => {
+                (e.target as HTMLElement).style.display = 'none';
+              }}
+            />
+          </div>
+          {userEmail && (
+            <div className="w-7 h-7 rounded-full bg-[#184855] text-white text-[11px] font-bold flex items-center justify-center border border-[#2A6478]">
+              {userEmail.slice(0, 2).toUpperCase()}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Header for secondary views */}
+        {(selectedPatientRecord || activeNav !== 'overview') && (
+          <Header
+            selectedDoctor={selectedDoctor}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            onSignOut={handleDisconnect}
+          />
+        )}
+
         {/* View Router */}
         <main className="flex-1 pb-12">
           {selectedPatientRecord ? (
@@ -609,7 +624,6 @@ export default function Dashboard({
                   onToggleRecordStatus={handleToggleRecordStatus}
                   onToggleArchiveRecord={handleToggleArchiveRecord}
                   onDiscardRecord={handleDiscardRecord}
-                  onOpenPatientSimulator={() => setTestingForm(primaryDoctorForm)}
                 />
               )}
 

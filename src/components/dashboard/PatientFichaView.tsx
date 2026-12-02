@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   ArrowLeft,
   FileText,
@@ -9,19 +9,29 @@ import {
   Pill,
   Paperclip,
   UserCheck,
-  BarChart2,
-  Sparkles,
-  ArrowRight,
-  Trash2,
   RotateCw,
   Archive,
   ArchiveRestore,
-  MessageCircle,
+  Trash2,
+  Download,
+  ExternalLink,
+  ChevronDown,
+  ChevronUp,
+  Stethoscope,
+  Activity,
+  Zap,
+  Utensils,
+  Coffee,
+  HeartPulse,
+  Target,
+  Sparkles,
+  Info,
+  X,
 } from 'lucide-react';
 import { Doctor, FullPatientRecord, AttachedExam } from '../../types/patient';
 import { ExamPreviewModal } from '../modals/ExamPreviewModal';
 import { EfcaEvaluationView } from './EfcaEvaluationView';
-import { calcularEfca, EFCA_QUESTIONS_CONFIG } from '../../lib/efca';
+import { calcularEfca } from '../../lib/efca';
 import { AppDiabetesView } from './diabetes/AppDiabetesView';
 import {
   DIABETES_PATIENT_PROFILE,
@@ -36,12 +46,18 @@ import {
   filterByDateRange,
   getPeriodBounds,
 } from '../../lib/diabetesCalculations';
+import {
+  HELENA_SECTIONS_DATA,
+  DetailedSectionConfig,
+} from '../../data/mockData';
+import { EscalasComparisonView } from './EscalasComparisonView';
 
 interface PatientFichaViewProps {
   record: FullPatientRecord;
   submissionHistory?: FullPatientRecord[];
   onSelectHistoryRecord?: (record: FullPatientRecord) => void;
   doctor?: Doctor;
+  initialTab?: 'resumo' | 'completas' | 'avaliacoes' | 'diabetes';
   onBack: () => void;
   onOpenPdfModal?: () => void;
   onToggleViewed: () => void;
@@ -50,17 +66,12 @@ interface PatientFichaViewProps {
   onDiscardRecord?: (recordId: string) => void;
 }
 
-function formatSubmissionDate(iso?: string): string {
-  if (!iso) return '—';
-  const d = new Date(iso.includes('T') ? iso : `${iso}T12:00:00`);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('pt-BR');
-}
-
 export const PatientFichaView: React.FC<PatientFichaViewProps> = ({
   record,
   submissionHistory,
   onSelectHistoryRecord,
   doctor: _doctor,
+  initialTab = 'resumo',
   onBack,
   onOpenPdfModal: _onOpenPdfModal,
   onToggleViewed,
@@ -68,7 +79,31 @@ export const PatientFichaView: React.FC<PatientFichaViewProps> = ({
   onToggleArchiveRecord,
   onDiscardRecord,
 }) => {
-  const [activeTab, setActiveTab] = useState<'resumo' | 'completas' | 'avaliacoes' | 'diabetes'>('resumo');
+  const [activeTab, setActiveTab] = useState<'resumo' | 'completas' | 'avaliacoes' | 'diabetes'>(initialTab);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedProntuario, setCopiedProntuario] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [selectedExam, setSelectedExam] = useState<AttachedExam | null>(null);
+  const [showEscalasModal, setShowEscalasModal] = useState(false);
+  const [highlightedSection, setHighlightedSection] = useState<number | null>(null);
+
+  // Accordion state for mobile full responses
+  const [openSections, setOpenSections] = useState<Record<number, boolean>>({
+    1: true,
+    2: true,
+    3: true,
+  });
+  const [allOpen, setAllOpen] = useState(false);
+
+  const sectionRefs = useRef<Record<number, HTMLDivElement | null>>({});
+
+  const { patient, preConsulta, avaliacaoAlimentar } = record;
+  const isVisualizada = preConsulta?.status === 'VISUALIZADA';
+  const isArchived = Boolean(preConsulta?.archived);
+  const recordKey = preConsulta?.id || patient.id;
+  const inviteUrl = `https://omeupaciente.com.br/p/${preConsulta?.inviteToken || preConsulta?.id || patient.id}`;
+
+  // Diabetes count
   const [diabetesSignalCount, setDiabetesSignalCount] = useState<number>(() => {
     const bounds = getPeriodBounds(
       'since_last_visit',
@@ -83,172 +118,8 @@ export const PatientFichaView: React.FC<PatientFichaViewProps> = ({
     const pSum = computePressureSummary(pCurr, pPrev, INITIAL_DIABETES_CONFIG.pressureTargets);
     return computeAttentionSignals(gSum, pSum, INITIAL_DIABETES_CONFIG).filter((s) => s.active).length;
   });
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedProntuario, setCopiedProntuario] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const [selectedExam, setSelectedExam] = useState<AttachedExam | null>(null);
 
-  const { patient, preConsulta, avaliacaoAlimentar } = record;
-  const isVisualizada = preConsulta?.status === 'VISUALIZADA';
-  const isArchived = Boolean(preConsulta?.archived);
-  const recordKey = preConsulta?.id || patient.id;
-  const inviteUrl = `https://omeupaciente.com.br/p/${preConsulta?.inviteToken || preConsulta?.id || patient.id}`;
-
-  const phoneDigits = (patient.phone || '').replace(/\D/g, '');
-  const fullWhatsappPhone = phoneDigits
-    ? phoneDigits.startsWith('55')
-      ? phoneDigits
-      : `55${phoneDigits}`
-    : '';
-  const whatsappText =
-    preConsulta?.status === 'AGUARDANDO'
-      ? `Olá, ${patient.name.split(' ')[0]}! Aqui é da equipe do ${_doctor?.name || 'consultório'}. Passando para lembrar da sua pré-consulta antes do atendimento: ${inviteUrl}`
-      : `Olá, ${patient.name.split(' ')[0]}! Aqui é da equipe do ${_doctor?.name || 'consultório'}. Recebemos sua pré-consulta e queríamos alinhar com você sobre seu atendimento.`;
-  const whatsappHref = fullWhatsappPhone
-    ? `https://wa.me/${fullWhatsappPhone}?text=${encodeURIComponent(whatsappText)}`
-    : null;
-
-  const handleCopyLink = () => {
-    if (!preConsulta) return;
-    navigator.clipboard.writeText(inviteUrl).catch(() => {});
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2500);
-  };
-
-  if (preConsulta?.status === 'AGUARDANDO') {
-    return (
-      <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-6 bg-[#F3F2EE] font-dm min-h-screen">
-        <div className="flex items-center justify-between pb-3 border-b border-[#E0DFDA] flex-wrap gap-3">
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#586870] hover:text-[#0F3A45] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Voltar para lista de pacientes</span>
-          </button>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="px-3 py-1.5 bg-[#FBFBF9] hover:bg-[#EBEAE5] text-[#172A30] border border-[#E0DFDA] rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
-            >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-[#3B5C51]" /> : <Copy className="w-3.5 h-3.5 text-[#586870]" />}
-              <span>{copiedLink ? 'Link copiado!' : 'Copiar link'}</span>
-            </button>
-
-            {whatsappHref && (
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3 py-1.5 bg-[#EAEFEA] hover:bg-[#DCE7DC] text-[#3B5C51] border border-[#C6D8CC] rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
-              </a>
-            )}
-
-            {onResendRecord && (
-              <button
-                type="button"
-                onClick={() => onResendRecord(record)}
-                className="px-3 py-1.5 bg-[#FBFBF9] hover:bg-[#EBEAE5] text-[#172A30] border border-[#E0DFDA] rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
-              >
-                <RotateCw className="w-3.5 h-3.5 text-[#586870]" />
-                <span>Reenviar</span>
-              </button>
-            )}
-
-            {onToggleArchiveRecord && (
-              <button
-                type="button"
-                onClick={() => onToggleArchiveRecord(recordKey)}
-                className="px-3 py-1.5 bg-[#FBFBF9] hover:bg-[#EBEAE5] text-[#172A30] border border-[#E0DFDA] rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
-              >
-                {isArchived ? <ArchiveRestore className="w-3.5 h-3.5 text-[#7B4A37]" /> : <Archive className="w-3.5 h-3.5 text-[#586870]" />}
-                <span>{isArchived ? 'Desarquivar' : 'Arquivar'}</span>
-              </button>
-            )}
-
-            {onDiscardRecord &&
-              (confirmDiscard ? (
-                <div className="inline-flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onDiscardRecord(recordKey);
-                      onBack();
-                    }}
-                    className="px-2.5 py-1.5 bg-[#A3302B] hover:bg-[#8B2723] text-white rounded-lg text-xs font-semibold cursor-pointer"
-                  >
-                    Confirmar descarte
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDiscard(false)}
-                    className="px-2.5 py-1.5 bg-[#EBEAE5] hover:bg-[#E0DFDA] text-[#172A30] rounded-lg text-xs font-medium cursor-pointer"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmDiscard(true)}
-                  className="px-3 py-1.5 bg-[#FBFBF9] hover:bg-[#FDF2F0] text-[#7B4A37] border border-[#E0DFDA] hover:border-[#E5C1B8] rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5 text-[#7B4A37]" />
-                  <span>Descartar</span>
-                </button>
-              ))}
-          </div>
-        </div>
-
-        <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl p-8 max-w-2xl mx-auto text-center space-y-4 shadow-sm my-12">
-          <div className="w-14 h-14 bg-[#E4ECEF] text-[#0F3A45] rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
-            🔒
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-[#586870]">
-              {patient.name} · {preConsulta.evaluationType || '1ª vez'} · {preConsulta.formName || preConsulta.specialty}
-            </p>
-            <h2 className="text-xl font-bold font-jakarta text-[#0F3A45]">
-              Pré-consulta aguardando envio pelo paciente
-            </h2>
-          </div>
-          <div className="w-8 h-0.5 bg-[#0F3A45] mx-auto" />
-          <p className="text-sm text-[#586870] leading-relaxed">
-            De acordo com a <strong>Regra S1 de Sigilo Clínico</strong>, as respostas parciais, rascunhos e exames enviados antes da conclusão não podem ser acessados pela equipe médica. O conteúdo só será revelado após o paciente preencher e clicar no botão <em>Enviar</em>.
-          </p>
-          {patient.phone && (
-            <p className="text-xs text-[#586870]">
-              WhatsApp cadastrado: <span className="font-semibold text-[#172A30]">{patient.phone}</span>
-            </p>
-          )}
-          <div className="pt-4 flex flex-wrap justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="px-4 py-2.5 rounded-xl bg-[#0F3A45] text-white text-xs font-bold hover:bg-[#1A4D5B] cursor-pointer inline-flex items-center gap-1.5"
-            >
-              {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedLink ? 'Link copiado!' : 'Copiar link para enviar'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onBack}
-              className="px-4 py-2.5 rounded-xl bg-[#EBEAE5] hover:bg-[#E0DFDA] text-[#172A30] text-xs font-bold cursor-pointer"
-            >
-              Voltar à Visão Geral
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // EFCA calculado dinamicamente com respostas reais
+  // EFCA calculations
   const efcaRawResponses = avaliacaoAlimentar?.efcaEvaluation?.respostas ||
     avaliacaoAlimentar?.fcaEvaluation?.respostas ||
     ((avaliacaoAlimentar?.fcaEvaluation as any)?.responses?.reduce((acc: Record<number, number>, curr: any) => {
@@ -260,15 +131,32 @@ export const PatientFichaView: React.FC<PatientFichaViewProps> = ({
     (avaliacaoAlimentar?.efcaEvaluation || avaliacaoAlimentar?.fcaEvaluation) &&
     Object.keys(efcaRawResponses).length > 0
   );
-
   const efcaCalculado = hasEfca ? calcularEfca(efcaRawResponses) : null;
 
-  // Identificação de quem preencheu
+  // Informant display
   const informanteDisplay = preConsulta?.geriatriaEvaluation
     ? preConsulta.geriatriaEvaluation.informante === 'O próprio paciente'
       ? 'O próprio paciente'
       : `${preConsulta.geriatriaEvaluation.acompanhanteParentesco || 'Familiar ou cuidador'}`
     : 'O próprio paciente';
+
+  // Format date helper
+  const formatDateDisplay = (dateStr?: string) => {
+    if (!dateStr) return '08/10/2026';
+    if (dateStr.includes('/')) return dateStr;
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return dateStr;
+  };
+
+  const handleCopyLink = () => {
+    if (!preConsulta) return;
+    navigator.clipboard.writeText(inviteUrl).catch(() => {});
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2500);
+  };
 
   const handleCopyProntuario = () => {
     if (!preConsulta) return;
@@ -283,738 +171,1261 @@ export const PatientFichaView: React.FC<PatientFichaViewProps> = ({
       stressLevel: 'Sem resposta',
       waterIntake: 'Sem resposta',
     };
-    const habitsText = `Sono: ${habits.sleep} | Atividade física: ${habits.exercise} | Intestino: ${habits.bowelHabit} | Estresse: ${habits.stressLevel} | Água: ${habits.waterIntake}`;
+    const habitsText = `Sono: ${habits.sleep} | Atividade física: ${habits.exercise} | Intestino: ${habits.bowelHabit} | Água: ${habits.waterIntake}`;
 
     const textToCopy = `[PRÉ-CONSULTA CLÍNICA — O MEU PACIENTE]
 Paciente: ${patient.name} (${patient.age} anos, ${patient.gender})
-Preenchido por: ${informanteDisplay}
-Data: ${preConsulta.respondedAt || preConsulta.sentAt || 'Hoje'}
-Especialidade: ${preConsulta.specialty} ${preConsulta.evaluationType ? `(${preConsulta.evaluationType})` : ''}
+Cidade: ${patient.city || 'Umuarama'}/${patient.state || 'PR'} | Profissão: ${patient.profession || 'Professora'}
+Data de preenchimento: ${formatDateDisplay(preConsulta.respondedAt || preConsulta.sentAt)}
+Especialidade: ${preConsulta.specialty || 'Nutrologia'}
 
-1. O QUE QUER RESOLVER PRIMEIRO:
+1. O QUE BUSCA RESOLVER:
 ${preConsulta.primaryGoal || preConsulta.chiefComplaint || 'Sem resposta'}
 
-2. QUEIXA DETALHADA:
-${preConsulta.chiefComplaint || 'Sem resposta'}
-
-3. MEDICAMENTOS EM USO:
+2. MEDICAMENTOS EM USO:
 ${medsText}
 
-4. DIAGNÓSTICOS & ANTECEDENTES:
-${preConsulta.declaredComorbidities && preConsulta.declaredComorbidities.length > 0 ? preConsulta.declaredComorbidities.join(', ') : 'Nenhuma comorbidade relatada'}
+3. DIAGNÓSTICOS DECLARADOS:
+${preConsulta.declaredComorbidities && preConsulta.declaredComorbidities.length > 0 ? preConsulta.declaredComorbidities.join(', ') : 'Nenhum'}
 
-5. HÁBITOS DE ROTINA:
+4. SINTOMAS FREQUENTES:
+${preConsulta.symptomsTags && preConsulta.symptomsTags.length > 0 ? preConsulta.symptomsTags.join(', ') : 'Nenhum'}
+
+5. HÁBITOS E ROTINA:
 ${habitsText}
 
 ---
-Exportado via O Meu Paciente para prontuário clínico.`;
+Exportado via O Meu Paciente.`;
 
     navigator.clipboard.writeText(textToCopy);
     setCopiedProntuario(true);
     setTimeout(() => setCopiedProntuario(false), 3000);
   };
 
-  // Renderizador da escala de 1 a 5 (conforme manual v3.1 aprovado)
-  const renderSegmentedScale = (value: number, max: number = 5) => {
-    const segments = [];
-    for (let i = 1; i <= max; i++) {
-      const isFilled = i <= value;
-      segments.push(
-        <div
-          key={i}
-          className={`h-2.5 w-8 rounded-xs transition-colors ${
-            isFilled ? 'bg-[#0F3A45]' : 'bg-[#E0DFDA]'
-          }`}
-        />
-      );
-    }
-    return <div className="flex items-center gap-1.5">{segments}</div>;
+  const handleDownloadPdf = () => {
+    window.print();
   };
 
+  // Switch to section in full responses tab
+  const handleJumpToSection = (sectionNumber: number) => {
+    setActiveTab('completas');
+    setOpenSections((prev) => ({ ...prev, [sectionNumber]: true }));
+    setHighlightedSection(sectionNumber);
+
+    setTimeout(() => {
+      const el = sectionRefs.current[sectionNumber];
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 100);
+
+    setTimeout(() => {
+      setHighlightedSection(null);
+    }, 2500);
+  };
+
+  const handleToggleAllAccordions = () => {
+    const nextState = !allOpen;
+    setAllOpen(nextState);
+    const updated: Record<number, boolean> = {};
+    for (let i = 1; i <= 15; i++) {
+      updated[i] = nextState;
+    }
+    setOpenSections(updated);
+  };
+
+  const toggleSection = (sectionNumber: number) => {
+    setOpenSections((prev) => ({
+      ...prev,
+      [sectionNumber]: !prev[sectionNumber],
+    }));
+  };
+
+  // Structured 15 sections definition (uses HELENA_SECTIONS_DATA or dynamically generated from fullResponses)
+  const sectionsToRender: DetailedSectionConfig[] =
+    patient.name.includes('Helena') || !preConsulta?.fullResponses || preConsulta.fullResponses.length === 0
+      ? HELENA_SECTIONS_DATA
+      : Array.from(new Set(preConsulta.fullResponses.map((r) => r.sectionTitle))).map((secTitle, idx) => {
+          const num = idx + 1;
+          const questions = preConsulta.fullResponses
+            .filter((r) => r.sectionTitle === secTitle)
+            .map((q) => ({
+              id: q.questionId,
+              question: q.questionText,
+              answer: q.answerText || '',
+              isPills: q.answerText?.includes(','),
+              isIndented: q.questionText.startsWith('↳'),
+              hasAlert: q.answerText?.toLowerCase().includes('atenção') || q.answerText?.toLowerCase().includes('sulfa'),
+            }));
+          return {
+            number: num,
+            id: `sec-${num}`,
+            title: secTitle.replace(/^\d+[\s.]*/, ''),
+            hasSignal: questions.some((q) => q.hasAlert),
+            questions,
+          };
+        });
+
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-6 bg-[#F3F2EE] font-dm min-h-screen">
-      {/* Top Breadcrumb & Quick Actions */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#E0DFDA] flex-wrap gap-3">
-        <button
-          onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#586870] hover:text-[#0F3A45] transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Voltar para lista de pacientes</span>
-        </button>
-
-        <div className="flex items-center gap-2 flex-wrap">
+    <div className="p-3 sm:p-5 md:p-8 max-w-7xl mx-auto space-y-5 bg-[#F3F2EE] font-dm min-h-screen text-[#172A30]">
+      {/* 1. TOP BAR: Breadcrumb e Tag de Demonstração (sem botões excedentes) */}
+      <div className="flex items-center justify-between gap-3 pb-2 border-b border-[#E0DFDA]">
+        <div className="flex items-center gap-3 flex-wrap">
           <button
-            onClick={handleCopyProntuario}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold font-jakarta transition-all flex items-center gap-2 cursor-pointer shadow-xs ${
-              copiedProntuario
-                ? 'bg-[#3B5C51] text-white'
-                : 'bg-[#0F3A45] hover:bg-[#1A4D5B] text-white'
-            }`}
-            title="Copia anamnese resumida pronta para colar no prontuário eletrônico"
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#586870] hover:text-[#0F3A45] transition-colors cursor-pointer"
           >
-            {copiedProntuario ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-white" />
-                <span>Copiado para o Prontuário!</span>
-              </>
-            ) : (
-              <>
-                <FileText className="w-3.5 h-3.5 text-[#9DB2A9]" />
-                <span>Copiar para Prontuário</span>
-              </>
-            )}
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Voltar para pacientes</span>
           </button>
 
-          <button
-            onClick={handleCopyLink}
-            className="px-3 py-1.5 bg-[#FBFBF9] hover:bg-[#F3F2EE] text-[#586870] border border-[#E0DFDA] rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-          >
-            <Copy className="w-3.5 h-3.5 text-[#7F8C91]" />
-            <span>{copiedLink ? 'Link copiado!' : 'Copiar link'}</span>
-          </button>
-
-          {whatsappHref && (
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 bg-[#EAEFEA] hover:bg-[#DCE7DC] text-[#3B5C51] border border-[#C6D8CC] rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-2xs"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>WhatsApp</span>
-            </a>
-          )}
-
-          {onResendRecord && (
-            <button
-              type="button"
-              onClick={() => onResendRecord(record)}
-              className="px-3 py-1.5 bg-[#FBFBF9] hover:bg-[#F3F2EE] text-[#586870] border border-[#E0DFDA] rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-              title="Gerar novo link de pré-consulta"
-            >
-              <RotateCw className="w-3.5 h-3.5 text-[#7F8C91]" />
-              <span>Reenviar</span>
-            </button>
-          )}
-
-          {onToggleArchiveRecord && (
-            <button
-              type="button"
-              onClick={() => onToggleArchiveRecord(recordKey)}
-              className="px-3 py-1.5 bg-[#FBFBF9] hover:bg-[#F3F2EE] text-[#586870] border border-[#E0DFDA] rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-            >
-              {isArchived ? <ArchiveRestore className="w-3.5 h-3.5 text-[#7B4A37]" /> : <Archive className="w-3.5 h-3.5 text-[#7F8C91]" />}
-              <span>{isArchived ? 'Desarquivar' : 'Arquivar'}</span>
-            </button>
-          )}
-
-          {onDiscardRecord &&
-            (confirmDiscard ? (
-              <div className="inline-flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDiscardRecord(recordKey);
-                    onBack();
-                  }}
-                  className="px-2.5 py-1.5 bg-[#A3302B] hover:bg-[#8B2723] text-white rounded-lg text-xs font-semibold cursor-pointer"
-                >
-                  Confirmar descarte
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDiscard(false)}
-                  className="px-2.5 py-1.5 bg-[#EBEAE5] hover:bg-[#E0DFDA] text-[#172A30] rounded-lg text-xs font-medium cursor-pointer"
-                >
-                  Cancelar
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmDiscard(true)}
-                className="px-3 py-1.5 bg-[#FBFBF9] hover:bg-[#FDF2F0] text-[#7B4A37] border border-[#E0DFDA] hover:border-[#E5C1B8] rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                title="Descartar pré-consulta indevida ou enviada por engano"
-              >
-                <Trash2 className="w-3.5 h-3.5 text-[#7B4A37]" />
-                <span>Descartar</span>
-              </button>
-            ))}
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#E8EFF1] text-[#0F3A45] border border-[#CCD8D6]">
+            <Info className="w-3 h-3 text-[#0F3A45]" />
+            <span>Demonstração · dados fictícios</span>
+          </span>
         </div>
       </div>
 
-      {/* Patient Header Card — 45 Seconds First Fold */}
-      <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-5 md:p-6 shadow-2xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            {/* Initials Avatar */}
-            <div className="w-13 h-13 rounded-full bg-[#0F3A45] text-white flex items-center justify-center font-bold text-lg font-jakarta shrink-0 shadow-xs">
+      {/* Page Title */}
+      <h1 className="text-xl sm:text-2xl font-bold font-jakarta text-[#0F3A45]">
+        Resultado de pré-consulta
+      </h1>
+
+      {/* 2. BARRA DE DESCRIÇÃO DO PACIENTE (Com ação Marcar como visualizada) */}
+      <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 sm:p-6 shadow-2xs relative overflow-hidden">
+        {/* Left Terracotta Vertical Accent Stripe */}
+        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#8A5200]" />
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pl-2">
+          {/* Patient Details Left */}
+          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4">
+            {/* Avatar Circle with initials */}
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#FAF0E6] text-[#8A5200] border border-[#EADCCE] flex items-center justify-center font-bold text-base sm:text-lg font-jakarta shrink-0">
               {patient.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
             </div>
 
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap mb-1">
-                <h1 className="text-xl md:text-2xl font-bold font-jakarta text-[#172A30]">
-                  {patient.name}
-                </h1>
+            <div className="space-y-1.5">
+              <h2 className="text-lg sm:text-2xl font-bold font-jakarta text-[#172A30] leading-tight">
+                {patient.name}
+              </h2>
 
-                {/* Status Badge */}
+              {/* Demographics Row */}
+              <div className="text-xs text-[#586870] flex items-center gap-2 flex-wrap">
+                <span className="font-medium text-[#172A30]">{patient.age} anos · {patient.gender}</span>
+                <span>·</span>
+                <span>{patient.city || 'Umuarama'}/{patient.state || 'PR'}</span>
+                <span>·</span>
+                <span>{patient.profession || 'Professora'}</span>
+                <span>·</span>
+                <span>Nasc. {formatDateDisplay(patient.birthDate)}</span>
+              </div>
+
+              {/* Badges Row */}
+              <div className="flex items-center gap-2 pt-0.5 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#E0DFDA] text-[#586870] text-xs font-medium">
+                  {preConsulta?.specialty || 'Nutrologia'}
+                </span>
+
                 {isVisualizada ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EAEFEA] text-[#3B5C51] border border-[#D5E0D7]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B5C51]"></span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EAEFEA] text-[#3B5C51] border border-[#D5E0D7]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B5C51]" />
                     <span>Visualizada</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E4ECEF] text-[#0F3A45] border border-[#CFDFE4]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0F3A45]"></span>
-                    <span>Recebida</span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#E8EFF1] text-[#0F3A45] border border-[#CCD8D6]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#0F3A45]" />
+                    <span>Nova · não aberta</span>
                   </span>
                 )}
-
-                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#EBEAE5] text-[#586870]">
-                  {preConsulta?.specialty} · {preConsulta?.evaluationType || '1ª vez'}
-                </span>
-              </div>
-
-              {/* Informações clínicas essenciais de identificação */}
-              <div className="text-xs text-[#586870] flex items-center gap-2.5 flex-wrap">
-                <span className="font-medium text-[#172A30]">{patient.age} anos · {patient.gender}</span>
-                <span>•</span>
-                <span className="inline-flex items-center gap-1 font-medium text-[#172A30]">
-                  <UserCheck className="w-3.5 h-3.5 text-[#4B6B60]" />
-                  <span>Preenchido por: {informanteDisplay}</span>
-                </span>
-                <span>•</span>
-                <span>CPF {patient.cpfMasked}</span>
-                <span>•</span>
-                <span className="text-[#0F3A45] font-semibold">
-                  Recebida há 2 horas ({preConsulta?.receivedDisplay || 'hoje'})
-                </span>
               </div>
             </div>
           </div>
 
-          {/* Toggle Viewed Action */}
-          <div>
-            <button
-              onClick={onToggleViewed}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold font-jakarta transition-all flex items-center gap-2 cursor-pointer shadow-xs ${
-                isVisualizada
-                  ? 'bg-[#EAEFEA] text-[#3B5C51] border border-[#D5E0D7] hover:bg-[#DFE9E0]'
-                  : 'bg-[#7B4A37] text-white hover:bg-[#653C2D]'
-              }`}
-            >
-              <Check className="w-4 h-4 stroke-[2.5]" />
-              <span>{isVisualizada ? 'Visualizada (desfazer)' : 'Marcar como visualizada'}</span>
-            </button>
+          {/* Right side: Data de envio + Botão Marcar como visualizada na barra de descrição do paciente */}
+          <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#E0DFDA] shrink-0">
+            <div className="text-left lg:text-right">
+              <span className="text-xs text-[#7F8C91] block">
+                Pré-consulta respondida em
+              </span>
+              <span className="text-sm font-bold font-jakarta text-[#172A30] block mt-0.5">
+                {formatDateDisplay(preConsulta?.respondedAt || preConsulta?.sentAt)}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={onToggleViewed}
+                className={`px-4 py-2 rounded-xl text-xs font-bold font-jakarta transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs w-full sm:w-auto ${
+                  isVisualizada
+                    ? 'bg-[#EAEFEA] text-[#3B5C51] border border-[#C6D8CC] hover:bg-[#DFE9E0]'
+                    : 'bg-[#0F3A45] hover:bg-[#1A4D5B] text-white'
+                }`}
+              >
+                <Check className="w-4 h-4 stroke-[2.5]" />
+                <span>{isVisualizada ? 'Visualizada (desfazer)' : 'Marcar como visualizada'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                className="px-3 py-2 bg-white hover:bg-[#F3F2EE] text-[#172A30] border border-[#E0DFDA] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                title="Baixar PDF"
+              >
+                <Download className="w-3.5 h-3.5 text-[#586870]" />
+                <span className="hidden sm:inline">Baixar PDF</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Envios anteriores do mesmo paciente (incluindo arquivados) */}
+        {/* History selector if patient has multiple submissions */}
         {submissionHistory && submissionHistory.length > 1 && onSelectHistoryRecord && (
-          <div className="mt-4 pt-4 border-t border-[#E0DFDA] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <span className="text-xs font-semibold text-[#586870] font-jakarta">
-              Envios deste paciente ({submissionHistory.length}):
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {submissionHistory.map((item, idx) => {
-                const itemId = item.preConsulta?.id || `${item.patient.id}-${idx}`;
-                const currentId = preConsulta?.id || record.patient.id;
-                const isSelected = itemId === currentId;
-                const statusLabel = item.preConsulta?.archived
-                  ? 'Arquivada'
-                  : item.preConsulta?.status === 'VISUALIZADA'
-                    ? 'Visualizada'
-                    : item.preConsulta?.status === 'RECEBIDA'
-                      ? 'Recebida'
-                      : 'Aguardando';
-                const dateLabel = formatSubmissionDate(
-                  item.preConsulta?.respondedAt || item.preConsulta?.sentAt
-                );
-
-                return (
-                  <button
-                    key={itemId}
-                    type="button"
-                    onClick={() => onSelectHistoryRecord(item)}
-                    className={`px-3 py-1.5 rounded-lg border text-xs font-dm transition-colors cursor-pointer tabular-nums ${
-                      isSelected
-                        ? 'bg-[#0F3A45] text-white border-[#0F3A45] font-semibold'
-                        : 'bg-[#F3F2EE] text-[#172A30] border-[#E0DFDA] hover:bg-[#EBEAE5]'
-                    }`}
-                  >
-                    {idx === 0 ? 'Mais recente · ' : ''}
-                    {dateLabel} · {statusLabel}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="mt-4 pt-3 border-t border-[#E0DFDA] flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-semibold text-[#586870]">Outros envios:</span>
+            {submissionHistory.map((item, idx) => {
+              const isSelected = item.preConsulta?.id === preConsulta?.id;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => onSelectHistoryRecord(item)}
+                  className={`px-2.5 py-1 rounded-md border text-xs cursor-pointer ${
+                    isSelected ? 'bg-[#0F3A45] text-white border-[#0F3A45]' : 'bg-[#F3F2EE] text-[#586870] border-[#E0DFDA]'
+                  }`}
+                >
+                  {formatDateDisplay(item.preConsulta?.respondedAt || item.preConsulta?.sentAt)}
+                </button>
+              );
+            })}
           </div>
         )}
+      </div>
 
-        {/* Tab Selection — Com aba Avaliações (EFCA) para pacientes aplicáveis */}
-        <div className="flex items-center gap-6 mt-5 pt-3 border-t border-[#E0DFDA] text-xs font-jakarta font-semibold">
+      {/* 3. TABS: Resumo | Respostas completas | Avaliações / Diabetes */}
+      <div className="flex items-center gap-6 border-b border-[#E0DFDA] text-sm font-jakarta font-semibold overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => setActiveTab('resumo')}
+          className={`pb-2.5 transition-all cursor-pointer relative shrink-0 ${
+            activeTab === 'resumo'
+              ? 'text-[#172A30] font-bold border-b-2 border-[#172A30]'
+              : 'text-[#7F8C91] hover:text-[#172A30]'
+          }`}
+        >
+          Resumo
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('completas')}
+          className={`pb-2.5 transition-all cursor-pointer relative shrink-0 ${
+            activeTab === 'completas'
+              ? 'text-[#172A30] font-bold border-b-2 border-[#172A30]'
+              : 'text-[#7F8C91] hover:text-[#172A30]'
+          }`}
+        >
+          Respostas completas
+        </button>
+
+        {hasEfca && (
           <button
-            onClick={() => setActiveTab('resumo')}
-            className={`pb-2 transition-all cursor-pointer relative ${
-              activeTab === 'resumo'
-                ? 'text-[#0F3A45] font-bold border-b-2 border-[#7B4A37]'
-                : 'text-[#586870] hover:text-[#172A30]'
+            type="button"
+            onClick={() => setActiveTab('avaliacoes')}
+            className={`pb-2.5 transition-all cursor-pointer relative shrink-0 ${
+              activeTab === 'avaliacoes'
+                ? 'text-[#172A30] font-bold border-b-2 border-[#172A30]'
+                : 'text-[#7F8C91] hover:text-[#172A30]'
             }`}
           >
-            Resumo da consulta
+            Avaliações (EFCA)
           </button>
+        )}
+
+        {record.patient.name.toLowerCase().includes('darcy') && (
           <button
-            onClick={() => setActiveTab('completas')}
-            className={`pb-2 transition-all cursor-pointer relative ${
-              activeTab === 'completas'
-                ? 'text-[#0F3A45] font-bold border-b-2 border-[#7B4A37]'
-                : 'text-[#586870] hover:text-[#172A30]'
-            }`}
-          >
-            Respostas completas ({preConsulta?.fullResponses.length || 0})
-          </button>
-          <button
+            type="button"
             onClick={() => setActiveTab('diabetes')}
-            className={`min-h-[44px] pb-2 text-[14px] transition-all cursor-pointer relative inline-flex items-center gap-2 ${
+            className={`pb-2.5 transition-all cursor-pointer relative shrink-0 inline-flex items-center gap-1.5 ${
               activeTab === 'diabetes'
-                ? 'text-[#0F3A45] font-bold border-b-2 border-[#0F3A45]'
-                : 'text-[#586870] hover:text-[#172A30]'
+                ? 'text-[#172A30] font-bold border-b-2 border-[#172A30]'
+                : 'text-[#7F8C91] hover:text-[#172A30]'
             }`}
           >
             <span>App Diabetes</span>
-            <span
-              className="inline-flex items-center justify-center min-w-[24px] h-[24px] px-1.5 rounded-full bg-[#7A500C] text-white text-[14px] font-bold tabular-nums"
-              aria-label={`${diabetesSignalCount} sinais de atenção`}
-            >
+            <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-[#8A5200] text-white text-[11px] font-bold flex items-center justify-center">
               {diabetesSignalCount}
             </span>
           </button>
-          {hasEfca && (
-            <button
-              onClick={() => setActiveTab('avaliacoes')}
-              className={`pb-2 transition-all cursor-pointer relative ${
-                activeTab === 'avaliacoes'
-                  ? 'text-[#0F3A45] font-bold border-b-2 border-[#7B4A37]'
-                  : 'text-[#586870] hover:text-[#172A30]'
-              }`}
-            >
-              Avaliações (1)
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
-      {/* Main Content Area */}
+      {/* 4. MAIN CONTENT AREA */}
       {activeTab === 'diabetes' ? (
         <AppDiabetesView onSignalCountChange={setDiabetesSignalCount} />
-      ) : preConsulta ? (
-        activeTab === 'resumo' ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Main Left Column (8 cols) */}
-            <div className="lg:col-span-8 space-y-6">
-              
-              {hasEfca && efcaCalculado ? (
-                <div className="bg-[#FBFBF9] border-2 border-[#0F3A45] rounded-2xl p-6 md:p-7 shadow-xs space-y-5 relative overflow-hidden bg-gradient-to-br from-[#FBFBF9] via-[#FAF9F5] to-[#E8EFF1]/40">
-                  {/* Header do Destaque */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E0DFDA]">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-[#0F3A45] text-white shadow-2xs font-jakarta">
-                        <Sparkles className="w-3.5 h-3.5 text-white" />
-                        <span>Avaliação EFCA · Fenótipo Predominante</span>
-                      </span>
-                      <span className="text-[11px] font-bold text-[#134E5E] bg-[#E8EFF1] px-2.5 py-0.5 rounded-md border border-[#C5D5D2]">
-                        16 perguntas validadas
-                      </span>
-                    </div>
+      ) : activeTab === 'avaliacoes' && hasEfca ? (
+        <EfcaEvaluationView record={record} />
+      ) : activeTab === 'resumo' ? (
+        /* ABA 1: RESUMO (2 Columns on Desktop, 1 Column on Mobile) */
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Main Left Column (approx 65% / 8 cols) */}
+          <div className="lg:col-span-8 space-y-5">
+            {/* 1. Quote Box */}
+            <div className="bg-[#FAF4EE] border border-[#EADCCE] rounded-2xl p-4 sm:p-5 text-[#172A30] leading-relaxed relative flex items-start gap-3 shadow-2xs">
+              <span className="text-2xl sm:text-3xl font-serif text-[#8A5200] leading-none shrink-0 select-none">
+                ❝
+              </span>
+              <p className="text-sm sm:text-base font-normal pt-0.5">
+                {preConsulta?.primaryGoal ||
+                  preConsulta?.chiefComplaint ||
+                  'Queria voltar a ter disposição para dar aula o dia inteiro sem precisar deitar quando chego em casa.'}
+              </p>
+            </div>
 
-                    <button
-                      onClick={() => setActiveTab('avaliacoes')}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold font-jakarta text-[#0F3A45] hover:text-[#1A4D5B] hover:underline cursor-pointer transition-colors"
-                    >
-                      <span>Ver escala completa</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+            {/* Mobile: Sinais de atenção appears second on mobile as seen in Resumo · celular@2x.png */}
+            <div className="lg:hidden space-y-5">
+              {/* Sinais de Atenção Mobile */}
+              <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 shadow-2xs space-y-4">
+                <div className="flex items-center justify-between border-b border-[#E0DFDA] pb-3">
+                  <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                    Sinais de atenção
+                  </h3>
+                  <span className="text-xs font-bold text-[#8A5200]">
+                    3 sinais
+                  </span>
+                </div>
 
-                  {/* Banner Principal do Fenótipo Predominante */}
-                  {(() => {
-                    const topFen = efcaCalculado.scores.find((s) => s.nome === efcaCalculado.predominante) || efcaCalculado.scores[0];
-                    const isEmpate = efcaCalculado.empate;
-                    const maxPts = topFen ? topFen.totalMaximo : 20;
-                    return (
-                      <div className="bg-[#0F3A45] text-white rounded-xl p-5 md:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden">
-                        <div className="space-y-1.5 z-10">
-                          <div className="text-[11px] uppercase tracking-wider font-semibold text-[#9DB2A9] flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-[#9DB2A9]"></span>
-                            <span>{isEmpate ? 'Fenótipos Predominantes Empatados' : 'Fenótipo Alimentar Predominante'}</span>
-                          </div>
-                          <h2 className="text-2xl sm:text-3xl font-extrabold font-jakarta text-white tracking-tight">
-                            {efcaCalculado.predominante}
-                          </h2>
-                          <p className="text-xs text-[#E0DFDA] max-w-xl leading-relaxed mt-1">
-                            Resultado calculado com base na soma das 16 perguntas da Escala de Fenótipos de Comportamento Alimentar (validação brasileira).
-                          </p>
-                        </div>
-
-                        <div className="flex flex-col md:items-end z-10 shrink-0 gap-1.5 pt-3 md:pt-0 border-t md:border-t-0 border-[#1A4D5B]">
-                          <span className="text-[11px] text-[#9DB2A9] font-medium">Pontuação no Fenótipo</span>
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="text-4xl font-extrabold font-jakarta text-white leading-none">
-                              {topFen ? topFen.soma : '—'}
-                            </span>
-                            <span className="text-sm text-[#9DB2A9] font-medium">de {maxPts} pts</span>
-                          </div>
-                          {topFen && (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-[#1A4D5B] text-white border border-[#3A6B79]">
-                              <BarChart2 className="w-3.5 h-3.5" />
-                              <span>Classificação: {topFen.classificacao}</span>
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })()}
-
-                  {/* Quadro Resumo dos 5 Fenótipos com "X de N" e Classificações em tons petróleo */}
-                  <div className="space-y-3">
+                <div className="space-y-3">
+                  {/* Sinal 1 */}
+                  <div className="p-3.5 rounded-xl border border-[#E0DFDA] bg-white space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] uppercase font-bold tracking-wider text-[#586870] font-jakarta">
-                        Distribuição dos 5 Fenótipos de Comportamento Alimentar
-                      </span>
-                      <span className="text-[11px] text-[#7F8C91]">
-                        Respondida pela paciente
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-[#8A5200] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                          1
+                        </span>
+                        <span className="text-xs font-bold text-[#172A30]">
+                          Alergia a medicamento
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-2 py-0.5 rounded-full">
+                        • Atenção
                       </span>
                     </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {efcaCalculado.scores.map((f) => {
-                        const pct = Math.round((f.soma / f.totalMaximo) * 100);
-                        return (
-                          <div
-                            key={f.nome}
-                            className={`p-3.5 bg-white rounded-xl shadow-2xs space-y-2 border ${
-                              f.classificacao === 'Alto'
-                                ? 'border-2 border-[#0F3A45]'
-                                : 'border-[#E0DFDA]'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-[#172A30] font-jakarta">{f.nome}</span>
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                                f.classificacao === 'Alto'
-                                  ? 'bg-[#0F3A45] text-white'
-                                  : f.classificacao === 'Médio'
-                                  ? 'bg-[#2A6478] text-white'
-                                  : 'bg-[#E8EFF1] text-[#134E5E] border border-[#CCD8D6]'
-                              }`}>
-                                {f.classificacao}
-                              </span>
-                            </div>
-                            <div className="flex items-baseline justify-between text-xs text-[#586870]">
-                              <span>{f.displaySoma}</span>
-                              <span className="font-bold text-[#172A30]">{f.soma} pts</span>
-                            </div>
-                            <div className="w-full bg-[#EBEAE5] h-2 rounded-full overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${
-                                  f.classificacao === 'Alto'
-                                    ? 'bg-[#0F3A45]'
-                                    : f.classificacao === 'Médio'
-                                    ? 'bg-[#2A6478]'
-                                    : 'bg-[#587F8B]'
-                                }`}
-                                style={{ width: `${Math.min(100, Math.max(5, pct))}%` }}
-                              />
-                            </div>
-                            <div className="text-[10px] text-[#7F8C91]">
-                              Baixo até {f.faixas.baixo} · Médio {f.faixas.medioMin}-{f.faixas.medioMax} · Alto {f.faixas.altoMin}+
-                            </div>
-                          </div>
-                        );
-                      })}
-
-                      {/* Card de Navegação para Avaliações */}
+                    <p className="text-xs text-[#586870] pl-7">
+                      Respondeu: Sim, sulfa · Sua saúde
+                    </p>
+                    <div className="pl-7 pt-1">
                       <button
-                        onClick={() => setActiveTab('avaliacoes')}
-                        className="p-3.5 bg-[#0F3A45]/5 hover:bg-[#0F3A45]/10 rounded-xl border border-dashed border-[#0F3A45]/30 flex flex-col justify-center items-center text-center cursor-pointer transition-colors group"
+                        type="button"
+                        onClick={() => handleJumpToSection(3)}
+                        className="text-xs font-medium text-[#172A30] hover:underline cursor-pointer inline-flex items-center gap-1"
                       >
-                        <span className="text-xs font-bold text-[#0F3A45] font-jakarta group-hover:underline">
-                          Ver respostas completas
-                        </span>
-                        <span className="text-[11px] text-[#586870] mt-0.5">
-                          Aba Avaliações (16 itens Likert) &rarr;
-                        </span>
+                        <span>Ver resposta</span>
+                        <span>↗</span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Se a paciente também preencheu um objetivo na pré-consulta, exibe como complemento */}
-                  {preConsulta.primaryGoal && !preConsulta.primaryGoal.toLowerCase().includes('escala') && (
-                    <div className="pt-3 border-t border-[#E0DFDA]">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-[#586870] block mb-1 font-jakarta">
-                        Objetivo complementar relatado pela paciente
+                  {/* Sinal 2 */}
+                  <div className="p-3.5 rounded-xl border border-[#E0DFDA] bg-white space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-[#8A5200] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                          2
+                        </span>
+                        <span className="text-xs font-bold text-[#172A30]">
+                          Energia no dia a dia
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-2 py-0.5 rounded-full">
+                        • Atenção
                       </span>
-                      <p className="text-xs text-[#172A30] font-medium leading-relaxed bg-[#EBEAE5]/50 p-3 rounded-lg border border-[#E0DFDA]">
-                        {preConsulta.primaryGoal}
-                      </p>
                     </div>
-                  )}
-                </div>
-              ) : (
-                /* QUANDO NÃO HOUVER EFCA: Mantém o card original "O QUE QUER RESOLVER PRIMEIRO" */
-                <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-6 shadow-2xs">
-                  <span className="text-[11px] uppercase font-bold tracking-wider text-[#586870] block mb-2 font-jakarta">
-                    O que quer resolver primeiro
-                  </span>
-                  <div className="text-lg md:text-xl font-bold font-jakarta text-[#172A30] leading-snug pl-3 border-l-4 border-[#0F3A45] py-0.5">
-                    {preConsulta.primaryGoal || preConsulta.chiefComplaint || 'Sem resposta'}
+                    <p className="text-xs text-[#586870] pl-7">
+                      Respondeu: 2 · Baixa · Energia e sono
+                    </p>
+                    <div className="pl-7 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleJumpToSection(9)}
+                        className="text-xs font-medium text-[#172A30] hover:underline cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <span>Ver resposta</span>
+                        <span>↗</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Sinal 3 */}
+                  <div className="p-3.5 rounded-xl border border-[#E0DFDA] bg-white space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-[#8A5200] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                          3
+                        </span>
+                        <span className="text-xs font-bold text-[#172A30]">
+                          Proteína na alimentação
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-2 py-0.5 rounded-full">
+                        • Atenção
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#586870] pl-7">
+                      Respondeu: Nem todos os dias · Proteína e água
+                    </p>
+                    <div className="pl-7 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleJumpToSection(11)}
+                        className="text-xs font-medium text-[#172A30] hover:underline cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <span>Ver resposta</span>
+                        <span>↗</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              )}
 
-
-              {/* 2. QUEIXA DETALHADA E OBJETIVOS */}
-              <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-5 shadow-2xs space-y-3">
-                <span className="text-[11px] uppercase font-bold tracking-wider text-[#586870] block font-jakarta">
-                  Queixa detalhada informada
-                </span>
-                <p className="text-sm text-[#172A30] leading-relaxed">
-                  {preConsulta.chiefComplaint || 'Sem resposta'}
-                </p>
+                <div className="p-3 bg-[#F5F4F0] rounded-xl text-[11px] text-[#586870] leading-relaxed">
+                  Cada sinal mostra só o que foi respondido, conforme as regras definidas em Configurações. Não há avaliação clínica automática.
+                </div>
               </div>
 
-              {/* 3. DIAGNÓSTICOS DECLARADOS E ANTECEDENTES */}
-              <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-5 shadow-2xs space-y-3">
-                <span className="text-[11px] uppercase font-bold tracking-wider text-[#586870] block font-jakarta">
-                  Diagnósticos informados pelo paciente
+              {/* Medicamentos em Uso Mobile */}
+              <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 shadow-2xs space-y-3">
+                <div className="flex items-center gap-2">
+                  <Pill className="w-4 h-4 text-[#586870]" />
+                  <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                    Medicamentos em uso
+                  </h3>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-xs text-[#7F8C91] block">
+                    Como a paciente escreveu
+                  </span>
+                  <div className="text-xs font-medium text-[#172A30] space-y-1">
+                    <p>Levotiroxina 50 mcg, em jejum</p>
+                    <p>Metformina 500 mg, no jantar</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedExam({
+                        id: 'ex-receita',
+                        fileName: 'receita-medicamentos.jpg',
+                        fileType: 'image',
+                        fileSize: '1,1 MB',
+                        uploadedAt: '08/10/2026',
+                        category: 'Receita',
+                      })
+                    }
+                    className="inline-flex items-center gap-1 text-xs text-[#0F3A45] hover:underline pt-1 cursor-pointer"
+                  >
+                    <span>🖼 Foto da receita enviada</span>
+                  </button>
+                </div>
+
+                <div className="pt-2 border-t border-[#E0DFDA] space-y-2 text-xs">
+                  <div>
+                    <span className="text-[#7F8C91] block">Suplementos e vitaminas</span>
+                    <span className="text-[#172A30] font-medium">Vitamina D e ômega 3</span>
+                  </div>
+                  <div>
+                    <span className="text-[#7F8C91] block">Remédio para emagrecer</span>
+                    <span className="text-[#172A30] font-medium">Não</span>
+                  </div>
+                  <div>
+                    <span className="text-[#7F8C91] block">Reposição hormonal</span>
+                    <span className="text-[#172A30] font-medium">Nunca fiz</span>
+                  </div>
+                </div>
+
+                <div className="text-[11px] text-[#7F8C91] pt-1">
+                  Informado pela paciente. Não é prescrição.
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Card Saúde */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+              <div className="flex items-center gap-2">
+                <Stethoscope className="w-4 h-4 text-[#586870]" />
+                <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                  Saúde
+                </h3>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <span className="text-xs text-[#586870] font-medium block mb-1.5">
+                    Diagnósticos declarados
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                      Hipotireoidismo
+                    </span>
+                    <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                      Pré-diabetes
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#7F8C91] block mt-1">
+                    Declarados pela paciente, sem confirmação clínica.
+                  </span>
+                </div>
+
+                <div className="pt-2">
+                  <span className="text-xs text-[#586870] font-medium block mb-1">
+                    Alergia a medicamento
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-[#172A30]">
+                      Sim · Sulfa
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-2 py-0.5 rounded-full">
+                      • Atenção
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Card Sintomas */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+              <div className="flex items-center gap-2">
+                <Activity className="w-4 h-4 text-[#586870]" />
+                <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                  Sintomas
+                </h3>
+              </div>
+
+              <div>
+                <span className="text-xs text-[#586870] font-medium block mb-2">
+                  Sente com frequência
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {preConsulta.declaredComorbidities && preConsulta.declaredComorbidities.length > 0 ? (
-                    preConsulta.declaredComorbidities.map((item, idx) => (
-                      <span
-                        key={idx}
-                        className="px-3 py-1.5 rounded-lg bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]"
-                      >
-                        {item}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-xs text-[#586870]">Nenhum diagnóstico declarado</span>
-                  )}
-                </div>
-              </div>
-
-              {/* 4. ALERGIAS RELATADAS (Dado clínico normal, sem alarme vermelho estridente e sem escudo) */}
-              <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-5 shadow-2xs space-y-2">
-                <span className="text-[11px] uppercase font-bold tracking-wider text-[#586870] block font-jakarta">
-                  Alergias relatadas (Dado clínico)
-                </span>
-                <div className="p-3 bg-[#EBEAE5]/60 rounded-lg border border-[#E0DFDA] text-xs text-[#172A30]">
-                  {preConsulta.declaredComorbidities.some(c => c.toLowerCase().includes('alergia')) ? (
-                    <span className="font-semibold text-[#172A30]">
-                      {preConsulta.declaredComorbidities.find(c => c.toLowerCase().includes('alergia'))}
-                    </span>
-                  ) : (
-                    <span className="text-[#586870]">Nenhuma alergia a medicamentos relatada.</span>
-                  )}
-                </div>
-              </div>
-
-              {/* 5. ENERGIA E SONO (Escala visual aprovada de 1 a 5 pontos) */}
-              <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-5 shadow-2xs space-y-4">
-                <span className="text-[11px] uppercase font-bold tracking-wider text-[#586870] block font-jakarta">
-                  Energia e sono (Escala visual de 1 a 5)
-                </span>
-
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="font-semibold text-[#172A30]">Disposição e energia diária</span>
-                      <span className="text-[#586870]">Baixo no fim da tarde (2 de 5)</span>
-                    </div>
-                    {renderSegmentedScale(2, 5)}
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="font-semibold text-[#172A30]">Qualidade do sono</span>
-                      <span className="text-[#586870]">Acorda no meio da noite (3 de 5)</span>
-                    </div>
-                    {renderSegmentedScale(3, 5)}
-                  </div>
-                </div>
-              </div>
-
-              {/* 6. HÁBITOS E ROTINA */}
-              <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-5 shadow-2xs space-y-3">
-                <span className="text-[11px] uppercase font-bold tracking-wider text-[#586870] block font-jakarta">
-                  Alimentação e rotina diária
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 bg-[#EBEAE5]/50 rounded-lg border border-[#E0DFDA]">
-                    <span className="text-[10px] text-[#586870] uppercase font-bold block mb-0.5">Sono</span>
-                    <span className="text-[#172A30]">{preConsulta.lifestyleHabits.sleep}</span>
-                  </div>
-                  <div className="p-3 bg-[#EBEAE5]/50 rounded-lg border border-[#E0DFDA]">
-                    <span className="text-[10px] text-[#586870] uppercase font-bold block mb-0.5">Atividade Física</span>
-                    <span className="text-[#172A30]">{preConsulta.lifestyleHabits.exercise}</span>
-                  </div>
-                  <div className="p-3 bg-[#EBEAE5]/50 rounded-lg border border-[#E0DFDA]">
-                    <span className="text-[10px] text-[#586870] uppercase font-bold block mb-0.5">Hábito Intestinal</span>
-                    <span className="text-[#172A30]">{preConsulta.lifestyleHabits.bowelHabit}</span>
-                  </div>
-                  <div className="p-3 bg-[#EBEAE5]/50 rounded-lg border border-[#E0DFDA]">
-                    <span className="text-[10px] text-[#586870] uppercase font-bold block mb-0.5">Ingesta de Água</span>
-                    <span className="text-[#172A30]">{preConsulta.lifestyleHabits.waterIntake}</span>
-                  </div>
+                  <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                    Ganho de peso
+                  </span>
+                  <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                    Queda de cabelo
+                  </span>
+                  <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                    Inchaço
+                  </span>
+                  <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                    Dificuldade de concentração
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Right Fixed Column (4 cols) — Os 4 Sinais Aprovados e Anexos */}
-            <div className="lg:col-span-4 space-y-6">
-              
-              {/* SINAIS DE ATENÇÃO (Nível único Atenção, sem severidades) */}
-              {preConsulta.alerts && preConsulta.alerts.length > 0 && (
-                <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-5 shadow-2xs space-y-3">
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-[#7A500C]" />
-                    <h3 className="text-xs uppercase font-bold tracking-wider text-[#7A500C] font-jakarta">
-                      Sinais de atenção (Regra clínica)
-                    </h3>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {preConsulta.alerts.map((alert, idx) => (
-                      <div key={idx} className="p-3 rounded-lg bg-[#FEF9EE] border border-[#F5E8D0] text-xs">
-                        <div className="font-semibold text-[#7A500C] font-jakarta mb-0.5">
-                          {idx + 1}. {alert.title}
-                        </div>
-                        <p className="text-xs text-[#172A30] leading-snug">
-                          {alert.description}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* MEDICAMENTOS EM USO (Com foto/arquivo anexado se houver) */}
-              <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-5 shadow-2xs space-y-3">
+            {/* 4. Card Energia e sono (OPÇÃO A · ESCOLHIDA) */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Pill className="w-4 h-4 text-[#0F3A45]" />
-                  <h3 className="text-xs uppercase font-bold tracking-wider text-[#172A30] font-jakarta">
-                    Medicamentos relatados ({preConsulta.medicationsInUse.length})
+                  <Zap className="w-4 h-4 text-[#586870]" />
+                  <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                    Energia e sono
                   </h3>
                 </div>
-                <div className="space-y-2">
-                  {preConsulta.medicationsInUse.map((med, idx) => (
-                    <div key={idx} className="p-3 bg-[#EBEAE5]/40 rounded-lg border border-[#E0DFDA] text-xs">
-                      <div className="font-semibold text-[#172A30] font-jakarta">
-                        {med.name} <span className="font-normal text-[#586870]">({med.dosage})</span>
-                      </div>
-                      <div className="text-[11px] text-[#586870] mt-0.5">
-                        {med.frequency}
-                      </div>
-                    </div>
-                  ))}
+                <button
+                  type="button"
+                  onClick={() => setShowEscalasModal(true)}
+                  className="text-[11px] text-[#586870] hover:text-[#0F3A45] hover:underline cursor-pointer inline-flex items-center gap-1"
+                >
+                  <Info className="w-3 h-3 text-[#586870]" />
+                  <span>Ver 3 formas de escala</span>
+                </button>
+              </div>
+
+              {/* Escala 1: Energia no dia a dia */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#586870] font-medium">Energia no dia a dia</span>
+                  <span className="font-bold text-[#172A30]">Baixa 2 de 5</span>
+                </div>
+
+                {/* Barra segmentada 5 blocos (2 escuros, 3 claros) */}
+                <div className="grid grid-cols-5 gap-2">
+                  <div className="h-3 rounded-full bg-[#0F3A45]" />
+                  <div className="h-3 rounded-full bg-[#0F3A45]" />
+                  <div className="h-3 rounded-full bg-[#E0DFDA]" />
+                  <div className="h-3 rounded-full bg-[#E0DFDA]" />
+                  <div className="h-3 rounded-full bg-[#E0DFDA]" />
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-[#7F8C91]">
+                  <span>1 · Muito baixa</span>
+                  <span>5 · Muito boa</span>
+                </div>
+
+                <div className="pt-0.5">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-2 py-0.5 rounded-full">
+                    • Atenção
+                  </span>
                 </div>
               </div>
 
-              {/* ARQUIVOS ANEXADOS (Fase 1: arquivos simples que o paciente vai levar) */}
-              <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-5 shadow-2xs space-y-3">
-                <div className="flex items-center gap-2">
-                  <Paperclip className="w-4 h-4 text-[#0F3A45]" />
-                  <h3 className="text-xs uppercase font-bold tracking-wider text-[#172A30] font-jakarta">
-                    Arquivos anexados ({preConsulta.attachedExams.length})
-                  </h3>
+              {/* Escala 2: Qualidade do sono */}
+              <div className="space-y-2 pt-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#586870] font-medium">Qualidade do sono</span>
+                  <span className="font-bold text-[#172A30]">Regular 3 de 5</span>
                 </div>
-                <div className="space-y-2">
-                  {preConsulta.attachedExams.map((exam) => (
-                    <button
-                      key={exam.id}
-                      onClick={() => setSelectedExam(exam)}
-                      className="w-full text-left p-3 bg-[#EBEAE5]/40 hover:bg-[#EBEAE5] rounded-lg border border-[#E0DFDA] transition-colors cursor-pointer flex items-center justify-between group"
-                    >
-                      <div className="truncate pr-2">
-                        <div className="text-xs font-medium text-[#172A30] truncate group-hover:text-[#0F3A45]">
-                          {exam.fileName}
-                        </div>
-                        <div className="text-[10px] text-[#586870]">
-                          {exam.category} · {exam.fileSize}
-                        </div>
-                      </div>
-                      <Eye className="w-3.5 h-3.5 text-[#7F8C91] group-hover:text-[#0F3A45] shrink-0" />
-                    </button>
-                  ))}
+
+                {/* Barra segmentada 5 blocos (3 escuros, 2 claros) */}
+                <div className="grid grid-cols-5 gap-2">
+                  <div className="h-3 rounded-full bg-[#0F3A45]" />
+                  <div className="h-3 rounded-full bg-[#0F3A45]" />
+                  <div className="h-3 rounded-full bg-[#0F3A45]" />
+                  <div className="h-3 rounded-full bg-[#E0DFDA]" />
+                  <div className="h-3 rounded-full bg-[#E0DFDA]" />
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-[#7F8C91]">
+                  <span>1 · Muito ruim</span>
+                  <span>5 · Muito bom</span>
                 </div>
               </div>
 
+              <p className="text-[11px] text-[#7F8C91] pt-1">
+                Escala de 1 a 5 respondida pela própria paciente, com os rótulos que ela viu no formulário. Não é medida clínica.
+              </p>
             </div>
-          </div>
-        ) : activeTab === 'completas' ? (
-          /* Aba 2: Respostas Completas */
-          <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-6 shadow-2xs space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E0DFDA]">
-              <div>
-                <h3 className="text-base font-bold font-jakarta text-[#172A30]">
-                  Respostas completas do paciente
+
+            {/* 5. Card Alimentação */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+              <div className="flex items-center gap-2">
+                <Utensils className="w-4 h-4 text-[#586870]" />
+                <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                  Alimentação
                 </h3>
-                <p className="text-xs text-[#586870]">
-                  Texto integral respondido na pré-consulta, sem alterações automáticas
-                </p>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EBEAE5] text-[#172A30] border border-[#E0DFDA]">
-                {preConsulta.fullResponses.length} respostas
-              </span>
-            </div>
 
-            <div className="space-y-4">
-              {preConsulta.fullResponses.map((item, idx) => (
-                <div key={idx} className="p-4 bg-[#EBEAE5]/30 rounded-lg border border-[#E0DFDA] space-y-2">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#586870]">
-                    {item.sectionTitle}
-                  </div>
-                  <div className="text-xs font-semibold text-[#172A30] font-jakarta">
-                    {item.questionText}
-                  </div>
-                  <div className="text-xs text-[#172A30] bg-[#FFFFFF] p-3 rounded-lg border border-[#E0DFDA] leading-relaxed">
-                    {item.answerText && item.answerText.trim() ? (
-                      item.answerText
-                    ) : (
-                      <span className="text-[#8A9599] italic">Sem resposta</span>
-                    )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <span className="text-[#7F8C91] block mb-0.5">Restrição alimentar</span>
+                  <span className="text-[#172A30] font-medium">
+                    Alergia ou intolerância · lactose
+                  </span>
+                </div>
+
+                <div>
+                  <span className="text-[#7F8C91] block mb-0.5">Intestino funciona</span>
+                  <span className="text-[#172A30] font-medium">
+                    A cada 2 ou 3 dias
+                  </span>
+                </div>
+
+                <div>
+                  <span className="text-[#7F8C91] block mb-0.5">Alimentos com proteína</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[#172A30] font-medium">Nem todos os dias</span>
+                    <span className="text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-1.5 py-0.2 rounded-full">
+                      • Atenção
+                    </span>
                   </div>
                 </div>
-              ))}
+
+                <div>
+                  <span className="text-[#7F8C91] block mb-0.5">Água por dia</span>
+                  <span className="text-[#172A30] font-medium">
+                    Menos de 1 litro
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 6. Card Hábitos */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+              <div className="flex items-center gap-2">
+                <Coffee className="w-4 h-4 text-[#586870]" />
+                <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                  Hábitos
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <span className="text-[#7F8C91] block mb-0.5">Bebida alcoólica</span>
+                  <span className="text-[#172A30] font-medium">Ocasionalmente</span>
+                </div>
+                <div>
+                  <span className="text-[#7F8C91] block mb-0.5">Fuma</span>
+                  <span className="text-[#172A30] font-medium">Não</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 7. Card Atividade física */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-3">
+              <div className="flex items-center gap-2">
+                <HeartPulse className="w-4 h-4 text-[#586870]" />
+                <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                  Atividade física
+                </h3>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <span className="text-[#172A30] font-semibold block">
+                  Sim · 1 a 2 vezes por semana
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                    Caminhada
+                  </span>
+                  <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                    Pilates ou yoga
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 8. Card Exames */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-3">
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#586870]" />
+                <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                  Exames
+                </h3>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <div>
+                  <span className="text-[#7F8C91] block mb-0.5">Tem exames dos últimos 6 meses</span>
+                  <span className="text-[#172A30] font-medium">
+                    Sim · "Hemograma, TSH e glicemia em agosto"
+                  </span>
+                </div>
+
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedExam({
+                        id: 'ex-exames-doc',
+                        fileName: 'exames-agosto-2026.pdf',
+                        fileType: 'pdf',
+                        fileSize: '480 KB',
+                        uploadedAt: '08/10/2026',
+                        category: 'Bioquímica',
+                      })
+                    }
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#E0DFDA] bg-[#FBFBF9] hover:bg-[#F3F2EE] text-[#172A30] text-xs font-medium cursor-pointer transition-colors"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-[#586870]" />
+                    <span>exames-agosto-2026.pdf</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 9. Card O que busca com a consulta */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-3">
+              <div className="flex items-center gap-2">
+                <Target className="w-4 h-4 text-[#586870]" />
+                <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                  O que busca com a consulta
+                </h3>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                  Mais energia e disposição
+                </span>
+                <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                  Emagrecer
+                </span>
+                <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
+                  Questões hormonais
+                </span>
+              </div>
             </div>
           </div>
-        ) : (
-          /* Aba 3: Avaliações Clínicas Especializadas (EFCA) */
-          <EfcaEvaluationView record={record} />
-        )
+
+          {/* Right Column (Desktop only, 4 cols) */}
+          <div className="hidden lg:block lg:col-span-4 space-y-5">
+            {/* 1. Sinais de atenção */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 shadow-2xs space-y-4">
+              <div className="flex items-center justify-between border-b border-[#E0DFDA] pb-3">
+                <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                  Sinais de atenção
+                </h3>
+                <span className="text-xs font-bold text-[#8A5200]">
+                  3 sinais
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {/* Sinal 1 */}
+                <div className="p-3.5 rounded-xl border border-[#E0DFDA] bg-white space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#8A5200] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                        1
+                      </span>
+                      <span className="text-xs font-bold text-[#172A30]">
+                        Alergia a medicamento
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-2 py-0.5 rounded-full">
+                      • Atenção
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#586870] pl-7">
+                    Respondeu: Sim, sulfa · Sua saúde
+                  </p>
+                  <div className="pl-7 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleJumpToSection(3)}
+                      className="text-xs font-medium text-[#172A30] hover:underline cursor-pointer inline-flex items-center gap-1"
+                    >
+                      <span>Ver resposta</span>
+                      <span>↗</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Sinal 2 */}
+                <div className="p-3.5 rounded-xl border border-[#E0DFDA] bg-white space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#8A5200] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                        2
+                      </span>
+                      <span className="text-xs font-bold text-[#172A30]">
+                        Energia no dia a dia
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-2 py-0.5 rounded-full">
+                      • Atenção
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#586870] pl-7">
+                    Respondeu: 2 · Baixa · Energia e sono
+                  </p>
+                  <div className="pl-7 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleJumpToSection(9)}
+                      className="text-xs font-medium text-[#172A30] hover:underline cursor-pointer inline-flex items-center gap-1"
+                    >
+                      <span>Ver resposta</span>
+                      <span>↗</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Sinal 3 */}
+                <div className="p-3.5 rounded-xl border border-[#E0DFDA] bg-white space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-[#8A5200] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                        3
+                      </span>
+                      <span className="text-xs font-bold text-[#172A30]">
+                        Proteína na alimentação
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-2 py-0.5 rounded-full">
+                      • Atenção
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#586870] pl-7">
+                    Respondeu: Nem todos os dias · Proteína e água
+                  </p>
+                  <div className="pl-7 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleJumpToSection(11)}
+                      className="text-xs font-medium text-[#172A30] hover:underline cursor-pointer inline-flex items-center gap-1"
+                    >
+                      <span>Ver resposta</span>
+                      <span>↗</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3 bg-[#F5F4F0] rounded-xl text-[11px] text-[#586870] leading-relaxed">
+                Cada sinal mostra só o que foi respondido, conforme as regras definidas em Configurações. Não há avaliação clínica automática.
+              </div>
+            </div>
+
+            {/* 2. Medicamentos em uso */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 shadow-2xs space-y-3">
+              <div className="flex items-center gap-2">
+                <Pill className="w-4 h-4 text-[#586870]" />
+                <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                  Medicamentos em uso
+                </h3>
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-xs text-[#7F8C91] block">
+                  Como a paciente escreveu
+                </span>
+                <div className="text-xs font-medium text-[#172A30] space-y-1">
+                  <p>Levotiroxina 50 mcg, em jejum</p>
+                  <p>Metformina 500 mg, no jantar</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedExam({
+                      id: 'ex-receita',
+                      fileName: 'receita-medicamentos.jpg',
+                      fileType: 'image',
+                      fileSize: '1,1 MB',
+                      uploadedAt: '08/10/2026',
+                      category: 'Receita',
+                    })
+                  }
+                  className="inline-flex items-center gap-1 text-xs text-[#0F3A45] hover:underline pt-1 cursor-pointer"
+                >
+                  <span>🖼 Foto da receita enviada</span>
+                </button>
+              </div>
+
+              <div className="pt-3 border-t border-[#E0DFDA] space-y-2.5 text-xs">
+                <div>
+                  <span className="text-[#7F8C91] block">Suplementos e vitaminas</span>
+                  <span className="text-[#172A30] font-medium">Vitamina D e ômega 3</span>
+                </div>
+                <div>
+                  <span className="text-[#7F8C91] block">Remédio para emagrecer</span>
+                  <span className="text-[#172A30] font-medium">Não</span>
+                </div>
+                <div>
+                  <span className="text-[#7F8C91] block">Reposição hormonal</span>
+                  <span className="text-[#172A30] font-medium">Nunca fiz</span>
+                </div>
+              </div>
+
+              <div className="text-[11px] text-[#7F8C91] pt-1 border-t border-[#E0DFDA]">
+                Informado pela paciente. Não é prescrição.
+              </div>
+            </div>
+
+            {/* 3. Arquivos enviados */}
+            <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 shadow-2xs space-y-3">
+              <h3 className="text-sm font-bold font-jakarta text-[#172A30]">
+                Arquivos enviados
+              </h3>
+
+              <div className="space-y-2">
+                {/* Item 1 */}
+                <div className="p-3 rounded-xl border border-[#E0DFDA] bg-white flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedExam({
+                        id: 'ex-receita',
+                        fileName: 'receita-medicamentos.jpg',
+                        fileType: 'image',
+                        fileSize: '1,1 MB',
+                        uploadedAt: '08/10/2026',
+                        category: 'Receita',
+                      })
+                    }
+                    className="flex items-center gap-2.5 truncate text-left cursor-pointer group"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-[#FAF0E6] text-[#8A5200] flex items-center justify-center shrink-0">
+                      🖼
+                    </div>
+                    <div className="truncate">
+                      <span className="text-xs font-semibold text-[#172A30] group-hover:text-[#0F3A45] truncate block">
+                        receita-medicamentos....
+                      </span>
+                      <span className="text-[11px] text-[#7F8C91] block">
+                        Medicamentos · 1,1 MB
+                      </span>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedExam({
+                        id: 'ex-receita',
+                        fileName: 'receita-medicamentos.jpg',
+                        fileType: 'image',
+                        fileSize: '1,1 MB',
+                        uploadedAt: '08/10/2026',
+                        category: 'Receita',
+                      })
+                    }
+                    className="p-1.5 text-[#586870] hover:text-[#0F3A45] cursor-pointer"
+                    title="Baixar ou visualizar"
+                  >
+                    <Download className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Item 2 */}
+                <div className="p-3 rounded-xl border border-[#E0DFDA] bg-white flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedExam({
+                        id: 'ex-exames-doc',
+                        fileName: 'exames-agosto-2026.pdf',
+                        fileType: 'pdf',
+                        fileSize: '480 KB',
+                        uploadedAt: '08/10/2026',
+                        category: 'Bioquímica',
+                      })
+                    }
+                    className="flex items-center gap-2.5 truncate text-left cursor-pointer group"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-[#E8EFF1] text-[#0F3A45] flex items-center justify-center shrink-0">
+                      📄
+                    </div>
+                    <div className="truncate">
+                      <span className="text-xs font-semibold text-[#172A30] group-hover:text-[#0F3A45] truncate block">
+                        exames-agosto-2026.p...
+                      </span>
+                      <span className="text-[11px] text-[#7F8C91] block">
+                        Exames · 480 KB
+                      </span>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedExam({
+                        id: 'ex-exames-doc',
+                        fileName: 'exames-agosto-2026.pdf',
+                        fileType: 'pdf',
+                        fileSize: '480 KB',
+                        uploadedAt: '08/10/2026',
+                        category: 'Bioquímica',
+                      })
+                    }
+                    className="p-1.5 text-[#586870] hover:text-[#0F3A45] cursor-pointer"
+                    title="Baixar ou visualizar"
+                  >
+                    <Download className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       ) : (
-        <div className="p-10 text-center bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl text-[#586870]">
-          Pré-consulta não preenchida.
+        /* ABA 2: RESPOSTAS COMPLETAS (Exact design from Resultado de pré-consulta · Respostas completas · desktop@2x.png and Respostas completas · celular@2x.png) */
+        <div className="space-y-4">
+          {/* Subheader info text */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#E0DFDA]">
+            <p className="text-xs sm:text-sm text-[#586870] leading-relaxed max-w-4xl">
+              Pré-consulta de Nutrologia · 15 seções · perguntas escritas como a paciente viu. Perguntas de detalhe aparecem recuadas, só quando a resposta anterior as abriu. O que ficou em branco aparece como "Sem resposta".
+            </p>
+
+            {/* Mobile Accordion Toggle All Button */}
+            <div className="sm:hidden shrink-0">
+              <button
+                type="button"
+                onClick={handleToggleAllAccordions}
+                className="px-3 py-1.5 bg-white border border-[#E0DFDA] rounded-lg text-xs font-semibold text-[#172A30] cursor-pointer shadow-2xs"
+              >
+                {allOpen ? 'Fechar tudo' : 'Abrir tudo'}
+              </button>
+            </div>
+          </div>
+
+          {/* Desktop & Mobile Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Main Sections Column (Left 8-9 cols on desktop, 12 on mobile) */}
+            <div className="lg:col-span-8 xl:col-span-9 space-y-4">
+              {sectionsToRender.map((section) => {
+                const isOpen = openSections[section.number] ?? false;
+                const isHighlight = highlightedSection === section.number;
+
+                return (
+                  <div
+                    key={section.number}
+                    ref={(el) => {
+                      sectionRefs.current[section.number] = el;
+                    }}
+                    className={`bg-white border rounded-2xl transition-all duration-300 overflow-hidden shadow-2xs ${
+                      isHighlight
+                        ? 'border-[#8A5200] ring-2 ring-[#8A5200]/20'
+                        : 'border-[#E0DFDA]'
+                    }`}
+                  >
+                    {/* Section Header (Clickable Accordion on Mobile, Header on Desktop) */}
+                    <div
+                      onClick={() => toggleSection(section.number)}
+                      className="p-4 sm:p-5 flex items-center justify-between cursor-pointer sm:cursor-default bg-white select-none"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-7 h-7 rounded-full bg-[#0F3A45] text-white flex items-center justify-center font-bold text-xs shrink-0 font-jakarta">
+                          {section.number}
+                        </div>
+                        <h3 className="text-sm sm:text-base font-bold font-jakarta text-[#172A30]">
+                          {section.title}
+                        </h3>
+                        {section.hasSignal && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-2 py-0.5 rounded-full">
+                            • Sinal
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Accordion Chevron for Mobile */}
+                      <button
+                        type="button"
+                        aria-label="Expandir ou recolher seção"
+                        className="sm:hidden p-1 text-[#586870]"
+                      >
+                        {isOpen ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Section Body (Visible if open on mobile, always visible on desktop) */}
+                    <div
+                      className={`border-t border-[#E0DFDA] divide-y divide-[#E0DFDA] ${
+                        isOpen ? 'block' : 'hidden sm:block'
+                      }`}
+                    >
+                      {section.questions.map((q) => (
+                        <div
+                          key={q.id}
+                          className={`p-4 sm:p-5 text-xs space-y-1.5 ${
+                            q.isIndented ? 'pl-8 sm:pl-10 bg-[#FAF9F6]/60' : 'bg-white'
+                          }`}
+                        >
+                          <div className="text-[#586870] font-normal flex items-center gap-1.5">
+                            {q.isIndented && <span className="text-[#7F8C91]">↳</span>}
+                            <span>{q.question}</span>
+                          </div>
+
+                          {/* Answer formatting */}
+                          <div className="pt-0.5">
+                            {q.isTerm ? (
+                              <div className="p-3 bg-[#FAF4EE] border border-[#EADCCE] rounded-xl text-xs font-medium text-[#8A5200]">
+                                {q.answer}
+                              </div>
+                            ) : q.isFile ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelectedExam({
+                                    id: `ex-${q.id}`,
+                                    fileName: q.fileName || 'documento.pdf',
+                                    fileType: q.fileType || 'pdf',
+                                    fileSize: q.fileSize || '1 MB',
+                                    uploadedAt: '08/10/2026',
+                                    category: 'Outros',
+                                  })
+                                }
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#E0DFDA] bg-[#FBFBF9] hover:bg-[#F3F2EE] text-[#172A30] text-xs font-medium cursor-pointer transition-colors"
+                              >
+                                <FileText className="w-3.5 h-3.5 text-[#586870]" />
+                                <span>{q.fileName || q.answer}</span>
+                              </button>
+                            ) : q.isPills && Array.isArray(q.answer) ? (
+                              <div className="flex flex-wrap gap-2 pt-0.5">
+                                {q.answer.map((item, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]"
+                                  >
+                                    {item}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : !q.answer || (typeof q.answer === 'string' && q.answer.trim() === '') ? (
+                              <span className="text-[#7F8C91] italic font-normal">
+                                Sem resposta
+                              </span>
+                            ) : (
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-medium text-[#172A30] whitespace-pre-line text-xs sm:text-sm">
+                                  {q.answer}
+                                </span>
+                                {q.hasAlert && (
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8A5200] bg-[#FEF6E9] border border-[#F2DEBA] px-2 py-0.5 rounded-full">
+                                    • {q.alertLabel || 'Atenção'}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Sticky Index "Seções" (Right Column on Desktop, hidden on mobile) */}
+            <div className="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-6">
+              <div className="bg-white border border-[#E0DFDA] rounded-2xl p-5 shadow-2xs space-y-3">
+                <h3 className="text-sm font-bold font-jakarta text-[#172A30] pb-2 border-b border-[#E0DFDA]">
+                  Seções
+                </h3>
+
+                <nav className="space-y-1">
+                  {sectionsToRender.map((s) => {
+                    const isSelected = highlightedSection === s.number;
+                    return (
+                      <button
+                        key={s.number}
+                        type="button"
+                        onClick={() => handleJumpToSection(s.number)}
+                        className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#0F3A45] text-white font-semibold'
+                            : 'text-[#586870] hover:text-[#172A30] hover:bg-[#F3F2EE]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <span className="w-4 text-center font-bold font-jakarta">{s.number}</span>
+                          <span className="truncate">{s.title}</span>
+                        </div>
+                        {s.hasSignal && (
+                          <span
+                            className={`text-[10px] font-semibold px-1.5 py-0.2 rounded-full ${
+                              isSelected
+                                ? 'bg-white/20 text-white'
+                                : 'text-[#8A5200] bg-[#FEF6E9]'
+                            }`}
+                          >
+                            • Sinal
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Institutional Footer */}
+      {/* 5. INSTITUTIONAL FOOTER */}
       <div className="pt-8 pb-4 text-center border-t border-[#E0DFDA] text-xs text-[#7F8C91] flex items-center justify-center gap-2">
         <img
           src="/brand/o-meu-paciente-marca/logo/svg/simbolo-positivo.svg"
           alt="O Meu Paciente"
           className="w-4 h-4 opacity-80"
           onError={(e) => {
-            // fallback if svg fails
             (e.target as HTMLElement).style.display = 'none';
           }}
         />
-        <span className="font-dm">Tecnologia O Meu Paciente — Versão 1.2</span>
+        <span className="font-dm">Tecnologia O Meu Paciente</span>
       </div>
 
+      {/* 6. MODALS */}
       {/* Exam Preview Modal */}
       {selectedExam && (
         <ExamPreviewModal
@@ -1022,6 +1433,29 @@ Exportado via O Meu Paciente para prontuário clínico.`;
           patientName={patient.name}
           onClose={() => setSelectedExam(null)}
         />
+      )}
+
+      {/* Escalas 3 Formas Modal */}
+      {showEscalasModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#F3F2EE] border border-[#E0DFDA] rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden my-auto relative">
+            <div className="p-4 bg-white border-b border-[#E0DFDA] flex items-center justify-between">
+              <span className="text-xs font-bold font-jakarta text-[#0F3A45]">
+                Decisão de Design Clínico · Escalas Visuais
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowEscalasModal(false)}
+                className="p-1 rounded-lg text-[#586870] hover:bg-[#EBEAE5] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 sm:p-6 overflow-y-auto max-h-[80vh]">
+              <EscalasComparisonView onBack={() => setShowEscalasModal(false)} />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

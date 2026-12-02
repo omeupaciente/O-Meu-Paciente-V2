@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X, LogOut } from 'lucide-react';
 import { Doctor } from '../../types/patient';
 import { formatDoctorRegistration } from './DoctorLogo';
 
@@ -7,12 +7,14 @@ interface HeaderProps {
   selectedDoctor?: Doctor;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  onSignOut?: () => void | Promise<void>;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   selectedDoctor,
   searchQuery,
   setSearchQuery,
+  onSignOut,
 }) => {
   const registration = selectedDoctor
     ? formatDoctorRegistration(selectedDoctor.crm, selectedDoctor.rqe)
@@ -43,18 +45,34 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </div>
 
-      {/* Médico ativo (somente leitura) */}
-      {selectedDoctor && (
-        <div className="hidden lg:block text-right shrink-0">
-          <p className="text-xs font-semibold text-[#172A30] font-jakarta truncate max-w-[260px]">
-            {selectedDoctor.name}
-          </p>
-          <p className="text-[11px] text-[#586870] truncate">
-            {selectedDoctor.subSpecialty || selectedDoctor.specialty}
-            {registration ? ` · ${registration}` : ''}
-          </p>
-        </div>
-      )}
+      {/* Área da direita: Médico ativo e botão Sair */}
+      <div className="flex items-center gap-4 shrink-0">
+        {selectedDoctor && (
+          <div className="hidden lg:block text-right">
+            <p className="text-xs font-semibold text-[#172A30] font-jakarta truncate max-w-[260px]">
+              {selectedDoctor.name}
+            </p>
+            <p className="text-[11px] text-[#586870] truncate">
+              {selectedDoctor.subSpecialty || selectedDoctor.specialty}
+              {registration ? ` · ${registration}` : ''}
+            </p>
+          </div>
+        )}
+
+        {onSignOut && (
+          <button
+            type="button"
+            onClick={onSignOut}
+            title="Sair do sistema"
+            aria-label="Sair do sistema"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-jakarta text-[#586870] hover:text-[#A3302B] hover:bg-[#FDF2F0] border border-[#E0DFDA] transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Sair</span>
+          </button>
+        )}
+      </div>
     </header>
   );
 };
+

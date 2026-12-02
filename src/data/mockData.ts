@@ -23,7 +23,452 @@ export const DOCTORS: Doctor[] = [
   },
 ];
 
+export interface SectionQuestionDetail {
+  id: string;
+  question: string;
+  answer: string | string[];
+  isIndented?: boolean;
+  isPills?: boolean;
+  hasAlert?: boolean;
+  alertLabel?: string;
+  isFile?: boolean;
+  fileName?: string;
+  fileSize?: string;
+  fileType?: 'image' | 'pdf';
+  isTerm?: boolean;
+}
+
+export interface DetailedSectionConfig {
+  number: number;
+  id: string;
+  title: string;
+  hasSignal?: boolean;
+  questions: SectionQuestionDetail[];
+}
+
+export const HELENA_SECTIONS_DATA: DetailedSectionConfig[] = [
+  {
+    number: 1,
+    id: 'sobre-voce',
+    title: 'Sobre você',
+    questions: [
+      { id: 'q1-1', question: 'Qual é seu nome completo?', answer: 'Helena Duarte Vasconcelos' },
+      { id: 'q1-2', question: 'Qual é sua data de nascimento?', answer: '12/05/1980' },
+      { id: 'q1-3', question: 'Qual é seu sexo biológico?', answer: 'Feminino' },
+      { id: 'q1-4', question: 'Qual é sua profissão ou ocupação?', answer: 'Professora' },
+      { id: 'q1-5', question: '[Pergunta nova sobre cidade e UF · texto a definir]', answer: 'Umuarama/PR' },
+    ],
+  },
+  {
+    number: 2,
+    id: 'motivo-consulta',
+    title: 'Motivo da consulta',
+    questions: [
+      {
+        id: 'q2-1',
+        question: 'O que você busca com a consulta?',
+        answer: ['Mais energia e disposição', 'Emagrecer', 'Questões hormonais'],
+        isPills: true,
+      },
+      {
+        id: 'q2-2',
+        question: 'Se pudesse resolver uma coisa na sua saúde agora, o que seria?',
+        answer: 'Queria voltar a ter disposição para dar aula o dia inteiro sem precisar deitar quando chego em casa.',
+      },
+    ],
+  },
+  {
+    number: 3,
+    id: 'sua-saude',
+    title: 'Sua saúde',
+    hasSignal: true,
+    questions: [
+      {
+        id: 'q3-1',
+        question: 'Você já recebeu diagnóstico de alguma destas condições?',
+        answer: ['Hipotireoidismo', 'Pré-diabetes'],
+        isPills: true,
+      },
+      {
+        id: 'q3-2',
+        question: 'Tem alergia a algum medicamento?',
+        answer: 'Sim',
+      },
+      {
+        id: 'q3-3',
+        question: 'Qual?',
+        answer: 'Sulfa',
+        isIndented: true,
+        hasAlert: true,
+        alertLabel: 'Atenção',
+      },
+    ],
+  },
+  {
+    number: 4,
+    id: 'cirurgias-familia',
+    title: 'Cirurgias e família',
+    questions: [
+      {
+        id: 'q4-1',
+        question: 'Já fez alguma cirurgia ou ficou internado(a)?',
+        answer: 'Sim',
+      },
+      {
+        id: 'q4-2',
+        question: 'Existe histórico destas condições na sua família?',
+        answer: ['Diabetes', 'Infarto ou AVC'],
+        isPills: true,
+      },
+    ],
+  },
+  {
+    number: 5,
+    id: 'medicamentos',
+    title: 'Medicamentos',
+    questions: [
+      {
+        id: 'q5-1',
+        question: 'Você usa medicamentos atualmente?',
+        answer: 'Sim',
+      },
+      {
+        id: 'q5-2',
+        question: 'Quais medicamentos?',
+        answer: 'Levotiroxina 50 mcg, em jejum\nMetformina 500 mg, no jantar',
+        isIndented: true,
+      },
+      {
+        id: 'q5-3',
+        question: 'Ou envie uma foto da receita ou das caixas',
+        answer: 'receita-medicamentos.jpg',
+        isIndented: true,
+        isFile: true,
+        fileName: 'receita-medicamentos.jpg',
+        fileSize: '1,1 MB',
+        fileType: 'image',
+      },
+    ],
+  },
+  {
+    number: 6,
+    id: 'suplementos-emagrecimento',
+    title: 'Suplementos e emagrecimento',
+    questions: [
+      {
+        id: 'q6-1',
+        question: 'Você usa suplementos ou vitaminas?',
+        answer: 'Sim',
+      },
+      {
+        id: 'q6-2',
+        question: 'Quais suplementos ou vitaminas?',
+        answer: 'Vitamina D e ômega 3',
+        isIndented: true,
+      },
+      {
+        id: 'q6-3',
+        question: 'Usa ou já usou remédio para emagrecer?',
+        answer: 'Não',
+      },
+    ],
+  },
+  {
+    number: 7,
+    id: 'reposicao-hormonal',
+    title: 'Reposição hormonal',
+    questions: [
+      {
+        id: 'q7-1',
+        question: 'Já fez reposição hormonal?',
+        answer: 'Nunca fiz',
+      },
+    ],
+  },
+  {
+    number: 8,
+    id: 'sintomas',
+    title: 'Sintomas',
+    questions: [
+      {
+        id: 'q8-1',
+        question: 'Quais destes sintomas você sente com frequência?',
+        answer: ['Ganho de peso', 'Queda de cabelo', 'Inchaço', 'Dificuldade de concentração'],
+        isPills: true,
+      },
+    ],
+  },
+  {
+    number: 9,
+    id: 'energia-sono',
+    title: 'Energia e sono',
+    hasSignal: true,
+    questions: [
+      {
+        id: 'q9-1',
+        question: 'Como você avalia sua energia no dia a dia?',
+        answer: '2 · Baixa',
+        hasAlert: true,
+        alertLabel: 'Atenção',
+      },
+      {
+        id: 'q9-2',
+        question: 'Como você avalia a qualidade do seu sono?',
+        answer: '3 · Regular',
+      },
+    ],
+  },
+  {
+    number: 10,
+    id: 'alimentacao',
+    title: 'Alimentação',
+    questions: [
+      {
+        id: 'q10-1',
+        question: 'Você tem alguma restrição alimentar?',
+        answer: ['Alergia ou intolerância'],
+        isPills: true,
+      },
+      {
+        id: 'q10-2',
+        question: 'Qual alergia ou intolerância?',
+        answer: 'Lactose',
+        isIndented: true,
+      },
+      {
+        id: 'q10-3',
+        question: 'Com que frequência seu intestino funciona?',
+        answer: 'A cada 2 ou 3 dias',
+      },
+    ],
+  },
+  {
+    number: 11,
+    id: 'proteina-agua',
+    title: 'Proteína e água',
+    hasSignal: true,
+    questions: [
+      {
+        id: 'q11-1',
+        question: 'Com que frequência você come alimentos com proteína?',
+        answer: 'Nem todos os dias',
+        hasAlert: true,
+        alertLabel: 'Atenção',
+      },
+      {
+        id: 'q11-2',
+        question: 'Quanto de água você bebe por dia?',
+        answer: 'Menos de 1 litro',
+      },
+    ],
+  },
+  {
+    number: 12,
+    id: 'habitos',
+    title: 'Hábitos',
+    questions: [
+      {
+        id: 'q12-1',
+        question: 'Com que frequência você consome bebida alcoólica?',
+        answer: 'Ocasionalmente',
+      },
+      {
+        id: 'q12-2',
+        question: 'Você fuma?',
+        answer: 'Não',
+      },
+    ],
+  },
+  {
+    number: 13,
+    id: 'atividade-fisica',
+    title: 'Atividade física',
+    questions: [
+      {
+        id: 'q13-1',
+        question: 'Você pratica atividade física?',
+        answer: 'Sim',
+      },
+      {
+        id: 'q13-2',
+        question: 'Quantas vezes por semana?',
+        answer: '1 a 2',
+        isIndented: true,
+      },
+      {
+        id: 'q13-3',
+        question: 'Quais atividades você faz?',
+        answer: ['Caminhada', 'Pilates ou yoga'],
+        isIndented: true,
+        isPills: true,
+      },
+    ],
+  },
+  {
+    number: 14,
+    id: 'exames',
+    title: 'Exames',
+    questions: [
+      {
+        id: 'q14-1',
+        question: 'Você tem exames dos últimos 6 meses?',
+        answer: 'Sim',
+      },
+      {
+        id: 'q14-2',
+        question: 'Quais exames você fez e quando?',
+        answer: 'Hemograma, TSH e glicemia em agosto',
+        isIndented: true,
+      },
+      {
+        id: 'q14-3',
+        question: 'Envie os exames',
+        answer: 'exames-agosto-2026.pdf',
+        isIndented: true,
+        isFile: true,
+        fileName: 'exames-agosto-2026.pdf',
+        fileSize: '480 KB',
+        fileType: 'pdf',
+      },
+    ],
+  },
+  {
+    number: 15,
+    id: 'para-encerrar',
+    title: 'Para encerrar',
+    questions: [
+      {
+        id: 'q15-1',
+        question: 'Como conheceu o Dr. Rodrigo? (opcional)',
+        answer: '',
+      },
+      {
+        id: 'q15-2',
+        question: 'Li e autorizo o uso dos meus dados de saúde para o meu atendimento, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).',
+        answer: 'Aceite registrado em 08/10/2026',
+        isTerm: true,
+      },
+    ],
+  },
+];
+
+export const HELENA_DUARTE_RECORD: FullPatientRecord = {
+  patient: {
+    id: 'pat-helena-duarte',
+    name: 'Helena Duarte Vasconcelos',
+    cpfMasked: '***.482.910-**',
+    cpfBlindHash: 'a1b2c3d4e5f67890123456789abcdef0',
+    birthDate: '1980-05-12',
+    age: 46,
+    gender: 'Feminino',
+    city: 'Umuarama',
+    state: 'PR',
+    profession: 'Professora',
+    phone: '(44) 99876-4321',
+    email: 'helena.duarte@email.com',
+  },
+  preConsulta: {
+    id: 'pc-helena-duarte-01',
+    patientId: 'pat-helena-duarte',
+    doctorId: 'doc-rodrigo',
+    status: 'RECEBIDA',
+    sentAt: '2026-10-08',
+    respondedAt: '2026-10-08',
+    specialty: 'Nutrologia',
+    evaluationType: '1ª vez',
+    receivedDisplay: '08/10/2026',
+    primaryGoal: 'Queria voltar a ter disposição para dar aula o dia inteiro sem precisar deitar quando chego em casa.',
+    chiefComplaint: 'Queria voltar a ter disposição para dar aula o dia inteiro sem precisar deitar quando chego em casa.',
+    declaredComorbidities: [
+      'Hipotireoidismo',
+      'Pré-diabetes',
+      'Alergia a medicamento: Sulfa (Atenção)',
+    ],
+    medicationsInUse: [
+      { name: 'Levotiroxina', dosage: '50 mcg', frequency: 'em jejum' },
+      { name: 'Metformina', dosage: '500 mg', frequency: 'no jantar' },
+    ],
+    symptomsTags: [
+      'Ganho de peso',
+      'Queda de cabelo',
+      'Inchaço',
+      'Dificuldade de concentração',
+    ],
+    lifestyleHabits: {
+      sleep: 'Qualidade do sono regular (3 de 5)',
+      exercise: 'Sim · 1 a 2 vezes por semana (Caminhada, Pilates ou yoga)',
+      bowelHabit: 'A cada 2 ou 3 dias',
+      stressLevel: 'Moderado',
+      dietPattern: 'Restrição alimentar: Alergia ou intolerância · lactose. Proteína: Nem todos os dias.',
+      waterIntake: 'Menos de 1 litro por dia',
+    },
+    visualScales: [
+      {
+        questionId: 'escala-energia',
+        label: 'Energia no dia a dia',
+        value: 2,
+        percentage: 40,
+        displayText: 'Baixa 2 de 5',
+      },
+      {
+        questionId: 'escala-sono',
+        label: 'Qualidade do sono',
+        value: 3,
+        percentage: 60,
+        displayText: 'Regular 3 de 5',
+      },
+    ],
+    alerts: [
+      {
+        id: 'alt-1',
+        title: 'Alergia a medicamento',
+        description: 'Respondeu: Sim, sulfa · Sua saúde',
+        questionOrigin: 'Sua saúde (seção 3)',
+      },
+      {
+        id: 'alt-2',
+        title: 'Energia no dia a dia',
+        description: 'Respondeu: 2 · Baixa · Energia e sono',
+        questionOrigin: 'Energia e sono (seção 9)',
+      },
+      {
+        id: 'alt-3',
+        title: 'Proteína na alimentação',
+        description: 'Respondeu: Nem todos os dias · Proteína e água',
+        questionOrigin: 'Proteína e água (seção 11)',
+      },
+    ],
+    attachedExams: [
+      {
+        id: 'ex-receita-helena',
+        fileName: 'receita-medicamentos.jpg',
+        fileType: 'image',
+        fileSize: '1,1 MB',
+        uploadedAt: '08/10/2026',
+        category: 'Receita',
+      },
+      {
+        id: 'ex-exames-helena',
+        fileName: 'exames-agosto-2026.pdf',
+        fileType: 'pdf',
+        fileSize: '480 KB',
+        uploadedAt: '08/10/2026',
+        category: 'Bioquímica',
+      },
+    ],
+    fullResponses: HELENA_SECTIONS_DATA.flatMap((s) =>
+      s.questions.map((q) => ({
+        questionId: q.id,
+        sectionTitle: `${s.number} ${s.title}`,
+        questionText: q.question,
+        answerText: Array.isArray(q.answer) ? q.answer.join(', ') : q.answer,
+      }))
+    ),
+  },
+};
+
 export const MOCK_PATIENT_RECORDS: FullPatientRecord[] = [
+  HELENA_DUARTE_RECORD,
   {
     patient: {
       id: 'pat-darcy-001',
