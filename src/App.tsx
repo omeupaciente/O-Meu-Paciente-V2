@@ -153,7 +153,34 @@ export default function App() {
       {/* Patient mobile views */}
       <Route path="/app-paciente" element={<PatientMobileAppPage />} />
       <Route path="/app" element={<PatientMobileAppPage />} />
+      <Route path="/carmen" element={<PatientMobileAppPage />} />
       <Route path="/p/:token" element={<PatientPage />} />
+
+      {/* Direct Medical Diabetes Panel routes */}
+      <Route
+        path="/diabetes"
+        element={
+          <Dashboard
+            initialNav="diabetes"
+            userEmail={activeEmail || 'dra.carolina@consultorio.com.br'}
+            isPlatformAdmin={activeIsAdmin}
+            showDevShortcuts={true}
+            onSignOut={handleSignOut}
+          />
+        }
+      />
+      <Route
+        path="/painel-diabetes"
+        element={
+          <Dashboard
+            initialNav="diabetes"
+            userEmail={activeEmail || 'dra.carolina@consultorio.com.br'}
+            isPlatformAdmin={activeIsAdmin}
+            showDevShortcuts={true}
+            onSignOut={handleSignOut}
+          />
+        }
+      />
 
       {/* Screen catalog (prototypes gallery) */}
       <Route path="/telas" element={<ProjectScreensPage initialScreen="overview" onSignOut={handleSignOut} />} />

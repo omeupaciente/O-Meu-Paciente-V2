@@ -1,22 +1,28 @@
 {
-  "name": "O Meu Paciente",
-  "short_name": "O Meu Paciente",
+  "id": "/",
+  "name": "O Meu Paciente — Diabetes",
+  "short_name": "Diabetes",
+  "description": "App de acompanhamento diário de glicemia, pressão e insulina para pacientes e consultório.",
+  "start_url": "/app-paciente",
+  "scope": "/",
+  "display": "standalone",
   "theme_color": "#0F3A45",
   "background_color": "#F3F2EE",
-  "display": "standalone",
   "icons": [
     {
-      "src": "icone-app-192.png",
+      "src": "/icone-app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "icone-app-512.png",
+      "src": "/icone-app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "icone-app-512-maskable.png",
+      "src": "/icone-app-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

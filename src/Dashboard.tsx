@@ -17,6 +17,7 @@ import { PatientFichaView } from './components/dashboard/PatientFichaView';
 import { ConfiguracoesView } from './components/dashboard/ConfiguracoesView';
 import { FormConfigurationView } from './components/dashboard/FormConfigurationView';
 import { IndicadoresView } from './components/dashboard/IndicadoresView';
+import { AppDiabetesView } from './components/dashboard/diabetes/AppDiabetesView';
 
 import {
   SendPreConsultaModal,
@@ -29,6 +30,7 @@ interface DashboardProps {
   userEmail?: string | null;
   isPlatformAdmin?: boolean;
   showDevShortcuts?: boolean;
+  initialNav?: NavItem;
   onSignOut?: () => void | Promise<void>;
 }
 
@@ -36,10 +38,11 @@ export default function Dashboard({
   userEmail,
   isPlatformAdmin = false,
   showDevShortcuts = false,
+  initialNav = 'overview',
   onSignOut,
 }: DashboardProps) {
   const navigate = useNavigate();
-  const [activeNav, setActiveNav] = useState<NavItem>('overview');
+  const [activeNav, setActiveNav] = useState<NavItem>(initialNav);
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor>(DOCTORS[0]);
   const [records, setRecords] = useState<FullPatientRecord[]>(MOCK_PATIENT_RECORDS);
   const [selectedPatientRecord, setSelectedPatientRecord] = useState<FullPatientRecord | null>(null);
@@ -641,6 +644,8 @@ export default function Dashboard({
                   setSearchQuery={setSearchQuery}
                 />
               )}
+
+              {activeNav === 'diabetes' && <AppDiabetesView />}
 
               {activeNav === 'indicators' && <IndicadoresView />}
 

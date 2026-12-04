@@ -1,13 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  DIABETES_PATIENT_PROFILE,
-  INITIAL_DIABETES_CONFIG,
-  INITIAL_TREATMENT_HISTORY,
-  INITIAL_TREATMENT_PLAN,
-  MOCK_GLUCOSE_READINGS,
-  MOCK_INSULIN_RECORDS,
-  MOCK_PRESSURE_READINGS,
-} from '../../../data/diabetesMockData';
+  Copy,
+  Check,
+  MessageSquare,
+  PlusCircle,
+  ExternalLink,
+  ChevronDown,
+  UserPlus,
+  Smartphone,
+  Share2,
+} from 'lucide-react';
+import {
+  getActivePatient,
+  loadDiabetesStore,
+  setActivePatientId,
+  buildPatientShareInfo,
+  saveDiabetesStore,
+  StoredDiabetesPatient,
+} from '../../../lib/diabetesStore';
 import {
   buildClinicalSummaryText,
   buildLogbookRows,
@@ -34,6 +44,8 @@ import { DiabetesPressaoTab } from './DiabetesPressaoTab';
 import { DiabetesCadernetaTab } from './DiabetesCadernetaTab';
 import { DiabetesTratamentoTab } from './DiabetesTratamentoTab';
 import { DiabetesConfigurarTab } from './DiabetesConfigurarTab';
+import { AddMeasurementModal } from './AddMeasurementModal';
+import { NewPatientModal } from './NewPatientModal';
 
 interface AppDiabetesViewProps {
   onSignalCountChange?: (count: number) => void;
@@ -58,13 +70,44 @@ const PERIOD_OPTIONS: { id: PeriodOption; label: string }[] = [
 export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
   onSignalCountChange,
 }) => {
+  const [storeData, setStoreData] = useState(() => loadDiabetesStore());
+  const [activePatient, setActivePatient] = useState<StoredDiabetesPatient>(() => getActivePatient());
   const [subTab, setSubTab] = useState<DiabetesSubTab>('resumo');
   const [period, setPeriod] = useState<PeriodOption>('since_last_visit');
-  const [config, setConfig] = useState<PatientDiabetesConfig>(INITIAL_DIABETES_CONFIG);
-  const [treatment, setTreatment] = useState<TreatmentPlan>(INITIAL_TREATMENT_PLAN);
-  const [treatmentHistory, setTreatmentHistory] = useState<TreatmentHistoryEntry[]>(
-    INITIAL_TREATMENT_HISTORY
-  );
+
+  // Modals & UI states
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isNewPatientModalOpen, setIsNewPatientModalOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [isPatientDropdownOpen, setIsPatientDropdownOpen] = useState(false);
+
+  // Sync listener: re-renders instantly when Carmen or patient submits from their phone
+  useEffect(() => {
+    const handleSync = () => {
+      const freshStore = loadDiabetesStore();
+      setStoreData(freshStore);
+      const freshPatient = getActivePatient(freshStore.activePatientId);
+      setActivePatient(freshPatient);
+    };
+
+    window.addEventListener('omp_diabetes_sync_event', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener('omp_diabetes_sync_event', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
+  }, []);
+
+  const handleSelectPatient = (id: string) => {
+    setActivePatientId(id);
+    const freshPatient = getActivePatient(id);
+    setActivePatient(freshPatient);
+    setIsPatientDropdownOpen(false);
+  };
+
+  const config = activePatient.config;
+  const treatment = activePatient.treatment;
+  const treatmentHistory = activePatient.treatmentHistory;
 
   // Filters triggered when clicking "Ver registros" on a signal card
   const [glucoseFilter, setGlucoseFilter] = useState<'all' | 'above' | 'low'>('all');
@@ -75,43 +118,44 @@ export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
     () =>
       getPeriodBounds(
         period,
-        DIABETES_PATIENT_PROFILE.referenceToday,
-        DIABETES_PATIENT_PROFILE.lastVisitDate
+        activePatient.profile.referenceToday || new Date().toISOString().split('T')[0],
+        activePatient.profile.lastVisitDate
       ),
-    [period]
+    [period, activePatient.profile.referenceToday, activePatient.profile.lastVisitDate]
   );
 
   const last7Bounds = useMemo(
     () =>
       getPeriodBounds(
         '7d',
-        DIABETES_PATIENT_PROFILE.referenceToday,
-        DIABETES_PATIENT_PROFILE.lastVisitDate
+        activePatient.profile.referenceToday || new Date().toISOString().split('T')[0],
+        activePatient.profile.lastVisitDate
       ),
-    []
+    [activePatient.profile.referenceToday, activePatient.profile.lastVisitDate]
   );
 
+  // Real readings from patient (including entries from mobile app)
   const currentGlucose = useMemo(
-    () => filterByDateRange(MOCK_GLUCOSE_READINGS, bounds.startDate, bounds.endDate),
-    [bounds]
+    () => filterByDateRange(activePatient.glucoseReadings, bounds.startDate, bounds.endDate),
+    [activePatient.glucoseReadings, bounds]
   );
   const previousGlucose = useMemo(
-    () => filterByDateRange(MOCK_GLUCOSE_READINGS, bounds.prevStartDate, bounds.prevEndDate),
-    [bounds]
+    () => filterByDateRange(activePatient.glucoseReadings, bounds.prevStartDate, bounds.prevEndDate),
+    [activePatient.glucoseReadings, bounds]
   );
 
   const currentPressure = useMemo(
-    () => filterByDateRange(MOCK_PRESSURE_READINGS, bounds.startDate, bounds.endDate),
-    [bounds]
+    () => filterByDateRange(activePatient.pressureReadings, bounds.startDate, bounds.endDate),
+    [activePatient.pressureReadings, bounds]
   );
   const previousPressure = useMemo(
-    () => filterByDateRange(MOCK_PRESSURE_READINGS, bounds.prevStartDate, bounds.prevEndDate),
-    [bounds]
+    () => filterByDateRange(activePatient.pressureReadings, bounds.prevStartDate, bounds.prevEndDate),
+    [activePatient.pressureReadings, bounds]
   );
 
   const currentInsulin = useMemo(
-    () => filterByDateRange(MOCK_INSULIN_RECORDS, bounds.startDate, bounds.endDate),
-    [bounds]
+    () => filterByDateRange(activePatient.insulinRecords, bounds.startDate, bounds.endDate),
+    [activePatient.insulinRecords, bounds]
   );
 
   const glucoseSummary = useMemo(
@@ -157,12 +201,12 @@ export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
       buildLogbookRows(
         last7Bounds.startDate,
         last7Bounds.endDate,
-        MOCK_GLUCOSE_READINGS,
-        MOCK_PRESSURE_READINGS,
-        MOCK_INSULIN_RECORDS,
+        activePatient.glucoseReadings,
+        activePatient.pressureReadings,
+        activePatient.insulinRecords,
         config
       ),
-    [last7Bounds, config]
+    [last7Bounds, activePatient.glucoseReadings, activePatient.pressureReadings, activePatient.insulinRecords, config]
   );
 
   const fullPeriodLogbookRows = useMemo(
@@ -203,7 +247,11 @@ export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
   };
 
   const handleSaveTreatment = (updated: TreatmentPlan) => {
-    setTreatment(updated);
+    const store = loadDiabetesStore();
+    const p = store.patients.find((x) => x.id === activePatient.id);
+    if (!p) return;
+
+    p.treatment = updated;
     const summaryParts = [
       ...updated.insulins.map(
         (i) =>
@@ -214,16 +262,40 @@ export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
         .map((m) => `${m.name} ${m.dose} ${m.schedule.toLowerCase()}`),
     ].join(' · ');
 
-    setTreatmentHistory((prev) => [
-      {
-        id: `hist-${Date.now()}`,
-        date: updated.lastUpdatedAt,
-        author: 'Dra. Carolina',
-        summary: summaryParts || 'Tratamento atualizado',
-        isCurrent: true,
-      },
-      ...prev.map((entry) => ({ ...entry, isCurrent: false })),
-    ]);
+    const newHistoryEntry: TreatmentHistoryEntry = {
+      id: `hist-${Date.now()}`,
+      date: updated.lastUpdatedAt,
+      author: 'Dra. Carolina',
+      summary: summaryParts || 'Tratamento atualizado',
+      isCurrent: true,
+    };
+
+    p.treatmentHistory = [
+      newHistoryEntry,
+      ...p.treatmentHistory.map((entry) => ({ ...entry, isCurrent: false })),
+    ];
+
+    saveDiabetesStore(store);
+    setActivePatient({ ...p });
+  };
+
+  const handleSaveConfig = (newConfig: PatientDiabetesConfig) => {
+    const store = loadDiabetesStore();
+    const p = store.patients.find((x) => x.id === activePatient.id);
+    if (!p) return;
+    p.config = newConfig;
+    saveDiabetesStore(store);
+    setActivePatient({ ...p });
+  };
+
+  const shareInfo = useMemo(() => {
+    return buildPatientShareInfo(activePatient);
+  }, [activePatient]);
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(shareInfo.appUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2500);
   };
 
   const showPeriodSelector =
@@ -232,23 +304,148 @@ export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
     subTab === 'pressao' ||
     subTab === 'caderneta';
 
+  const patientInitials = activePatient.profile.name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase();
+
   return (
-    <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl p-5 sm:p-6 space-y-5 font-dm text-[#172A30]">
-      {/* Identificação resumida do protótipo (dados fictícios) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E0DFDA] text-[14px] text-[#586870]">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="font-semibold text-[#172A30]">{DIABETES_PATIENT_PROFILE.name}</span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {DIABETES_PATIENT_PROFILE.age} anos · {DIABETES_PATIENT_PROFILE.gender} ·{' '}
-            {DIABETES_PATIENT_PROFILE.cityUf}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{DIABETES_PATIENT_PROFILE.caregiverNote}</span>
+    <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-2xl p-4 sm:p-6 space-y-5 font-dm text-[#172A30]">
+      {/* Top Patient Header & Action Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E0DFDA]">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-[#0F3A45] text-white flex items-center justify-center font-bold text-base font-jakarta shrink-0 shadow-xs border border-[#184855]">
+            {patientInitials}
+          </div>
+
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl font-bold font-jakarta text-[#0F3A45] tracking-tight">
+                {activePatient.profile.name}
+              </h1>
+
+              {/* Patient Switcher Dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsPatientDropdownOpen(!isPatientDropdownOpen)}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#586870] hover:text-[#0F3A45] px-2 py-0.5 rounded-md hover:bg-[#EBEAE5] transition-colors cursor-pointer border border-[#E0DFDA]"
+                >
+                  <span>Trocar paciente</span>
+                  <ChevronDown className="w-3 h-3" />
+                </button>
+
+                {isPatientDropdownOpen && (
+                  <div className="absolute left-0 mt-1.5 w-64 rounded-xl bg-white border border-[#E0DFDA] shadow-xl z-30 p-2 space-y-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#586870] px-2 py-1">
+                      Pacientes de Diabetes
+                    </div>
+                    {storeData.patients.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => handleSelectPatient(p.id)}
+                        className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
+                          p.id === activePatient.id
+                            ? 'bg-[#E5ECEF] text-[#0F3A45] font-bold'
+                            : 'text-[#172A30] hover:bg-[#F3F2EE]'
+                        }`}
+                      >
+                        <span className="truncate">{p.profile.name}</span>
+                        {p.id === activePatient.id && (
+                          <Check className="w-3.5 h-3.5 text-[#0F3A45]" />
+                        )}
+                      </button>
+                    ))}
+                    <div className="pt-1.5 border-t border-[#E0DFDA]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsPatientDropdownOpen(false);
+                          setIsNewPatientModalOpen(true);
+                        }}
+                        className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#3B5C51] hover:bg-[#EAEFEA] transition-colors flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>Cadastrar novo paciente</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#586870]">
+              <span className="font-semibold text-[#172A30]">
+                CPF: {activePatient.cpf || '056.447.489-44'}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-semibold text-[#172A30]">
+                WhatsApp: {activePatient.phone || '(44) 99987-4993'}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{activePatient.profile.cityUf || 'Maringá/PR'}</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1 text-[#3B5C51] font-semibold bg-[#EAEFEA] px-2 py-0.5 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#3B5C51] animate-pulse" />
+                Sincronizado com o App
+              </span>
+            </div>
+          </div>
         </div>
-        <span className="tabular-nums whitespace-nowrap">
-          Última consulta: <strong className="text-[#172A30]">25/10/2026</strong> · Dados fictícios
-        </span>
+
+        {/* Quick Actions Bar */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Copy Patient Link */}
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold font-jakarta transition-all flex items-center gap-1.5 cursor-pointer ${
+              copiedLink
+                ? 'bg-[#3B5C51] text-white'
+                : 'bg-white border border-[#C5D5D2] text-[#0F3A45] hover:bg-[#F3F2EE] shadow-2xs'
+            }`}
+            title="Copiar link individual para a paciente instalar o aplicativo no celular"
+          >
+            {copiedLink ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>Link Copiado!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5 text-[#0F3A45]" />
+                <span>Copiar link do App</span>
+              </>
+            )}
+          </button>
+
+          {/* Open / Send WhatsApp */}
+          <a
+            href={shareInfo.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold font-jakarta bg-[#25D366]/15 text-[#136C34] hover:bg-[#25D366]/25 border border-[#25D366]/40 transition-colors flex items-center gap-1.5 shadow-2xs"
+            title="Enviar mensagem com instruções e link de instalação no WhatsApp da paciente"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>Enviar no WhatsApp</span>
+          </a>
+
+          {/* Direct Medical Measurement Registration */}
+          <button
+            type="button"
+            onClick={() => setIsAddModalOpen(true)}
+            className="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold font-jakarta bg-[#0F3A45] hover:bg-[#164653] text-white transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+            title="Registrar glicemia, pressão ou insulina medida no consultório"
+          >
+            <PlusCircle className="w-3.5 h-3.5 text-[#7BD4C2]" />
+            <span>+ Registrar Medição</span>
+          </button>
+        </div>
       </div>
 
       {/* 6 Sub-abas internas do App Diabetes */}
@@ -320,7 +517,7 @@ export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
       {/* Conteúdo da aba ativa */}
       {subTab === 'resumo' && (
         <DiabetesResumoTab
-          profile={DIABETES_PATIENT_PROFILE}
+          profile={activePatient.profile}
           config={config}
           treatment={treatment}
           glucose={glucoseSummary}
@@ -365,7 +562,7 @@ export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
 
       {subTab === 'tratamento' && (
         <DiabetesTratamentoTab
-          profile={DIABETES_PATIENT_PROFILE}
+          profile={activePatient.profile}
           treatment={treatment}
           history={treatmentHistory}
           onSaveTreatment={handleSaveTreatment}
@@ -376,7 +573,31 @@ export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
         <DiabetesConfigurarTab
           config={config}
           treatment={treatment}
-          onSaveConfig={setConfig}
+          onSaveConfig={handleSaveConfig}
+        />
+      )}
+
+      {/* MODALS */}
+      {isAddModalOpen && (
+        <AddMeasurementModal
+          patientId={activePatient.id}
+          patientName={activePatient.profile.name}
+          onClose={() => setIsAddModalOpen(false)}
+          onSuccess={() => {
+            const freshPatient = getActivePatient(activePatient.id);
+            setActivePatient(freshPatient);
+          }}
+        />
+      )}
+
+      {isNewPatientModalOpen && (
+        <NewPatientModal
+          onClose={() => setIsNewPatientModalOpen(false)}
+          onPatientCreated={(newP) => {
+            const freshStore = loadDiabetesStore();
+            setStoreData(freshStore);
+            setActivePatient(newP);
+          }}
         />
       )}
     </div>

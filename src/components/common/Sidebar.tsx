@@ -10,10 +10,11 @@ import {
   Users,
   BarChart3,
   Settings,
+  Activity,
 } from 'lucide-react';
 import { Doctor } from '../../types/patient';
 
-export type NavItem = 'overview' | 'admin' | 'patients' | 'settings' | 'indicators';
+export type NavItem = 'overview' | 'admin' | 'patients' | 'diabetes' | 'settings' | 'indicators';
 
 interface SidebarProps {
   activeNav: NavItem;
@@ -195,6 +196,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <Users className="w-4 h-4 text-[#9DB2A9] shrink-0" />
               <span className="text-[13px]">Pacientes</span>
             </div>
+          </button>
+
+          {/* 3. App Diabetes (Visão Médica) */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveNav('diabetes');
+              onCloseMobileDrawer?.();
+            }}
+            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium font-dm transition-all cursor-pointer ${
+              activeNav === 'diabetes'
+                ? 'bg-[#1E5767] text-white font-semibold shadow-inner'
+                : 'text-[#C5D5D2] hover:bg-[#184855] hover:text-white'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Activity className="w-4 h-4 text-[#68BAA8] shrink-0" />
+              <span className="text-[13px]">App Diabetes</span>
+            </div>
+            <span className="text-[10px] font-bold tracking-wider px-1.5 py-0.5 rounded-md bg-[#255C6D] text-[#A6E6D9]">
+              Médico
+            </span>
           </button>
 
           {/* 3. Indicadores */}

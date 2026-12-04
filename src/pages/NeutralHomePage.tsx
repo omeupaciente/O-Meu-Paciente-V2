@@ -86,8 +86,19 @@ export const NeutralHomePage: React.FC = () => {
               </p>
             </div>
 
-            <div className="pt-4 border-t border-[#E0DFDA] text-xs text-[#586870] leading-relaxed">
-              Você não precisa cadastrar conta nem criar senha. Basta tocar no link recebido no seu celular para iniciar.
+            <div className="pt-4 border-t border-[#E0DFDA] space-y-3">
+              <button
+                type="button"
+                onClick={() => navigate('/app-paciente')}
+                className="w-full h-11 bg-[#3B5C51] hover:bg-[#2F4A41] text-white font-jakarta font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                <span>Abrir App do Paciente (Dona Carmen)</span>
+                <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              </button>
+              <p className="text-[11px] text-[#586870] leading-relaxed text-center">
+                Acesse no celular e toque em "Baixar app" para instalar na tela inicial.
+              </p>
             </div>
           </div>
 
@@ -101,19 +112,27 @@ export const NeutralHomePage: React.FC = () => {
                 Área do consultório
               </h2>
               <p className="text-sm text-[#586870] leading-relaxed">
-                Acesso restrito para médicos e secretárias gerarem links de pré-consulta, acompanharem respostas e consultarem a ficha clínica.
+                Acesso médico para acompanhar os dados em tempo real da paciente Carmen Belarmino Vieira, caderneta, gráficos e alertas clínicos.
               </p>
             </div>
 
-            <div className="pt-4 border-t border-[#E0DFDA]">
+            <div className="pt-4 border-t border-[#E0DFDA] space-y-2">
+              <button
+                type="button"
+                onClick={() => navigate('/diabetes')}
+                className="w-full h-11 bg-[#0F3A45] hover:bg-[#1A4D5B] text-white font-jakarta font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              >
+                <Lock className="w-3.5 h-3.5 text-[#7BD4C2]" />
+                <span>Painel Diabetes (Dra. Carolina)</span>
+                <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              </button>
+
               <button
                 type="button"
                 onClick={() => navigate('/login')}
-                className="w-full h-11 bg-[#0F3A45] hover:bg-[#1A4D5B] text-white font-jakarta font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                className="w-full h-9 bg-transparent hover:bg-[#EBEAE5] text-[#0F3A45] font-jakarta font-medium text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Lock className="w-3.5 h-3.5" />
-                <span>Entrar no painel</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                <span>Visão geral do consultório</span>
               </button>
             </div>
           </div>

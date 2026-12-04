@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Check,
   ClipboardList,
@@ -7,6 +8,7 @@ import {
   Smile,
   TrendingUp,
   User,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   INITIAL_TODAY_RECORDS,
@@ -17,6 +19,11 @@ import {
   computeHomeCareState,
   formatRecordCardDisplay,
 } from '../../lib/patientAppComparisons';
+import {
+  getActivePatient,
+  addPatientRecordFromMobile,
+} from '../../lib/diabetesStore';
+import { PWAInstallButton } from '../common/PWAInstallButton';
 import {
   ActiveSheetType,
   GlucosePatientRecord,
@@ -85,8 +92,50 @@ function getRecordIconDisplay(record: PatientAppRecord): {
 export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
   embedded = false,
 }) => {
-  const config = PATIENT_MOBILE_CONFIG;
-  const [records, setRecords] = useState<PatientAppRecord[]>(INITIAL_TODAY_RECORDS);
+  const [searchParams] = useSearchParams();
+  const paramPatientId = searchParams.get('p') || searchParams.get('patientId') || undefined;
+  const currentPatient = useMemo(() => getActivePatient(paramPatientId), [paramPatientId]);
+
+  const config = useMemo(() => {
+    const isCarmen = currentPatient.profile.name.includes('Carmen');
+    return {
+      ...PATIENT_MOBILE_CONFIG,
+      patientFullName: currentPatient.profile.name,
+      preferredName: isCarmen ? 'Dona Carmen' : currentPatient.profile.name.split(' ')[0],
+      doctorName: currentPatient.config.lastUpdatedBy || 'Dra. Carolina Ziliotto',
+      doctorShortName: 'Dra. Carolina',
+      caregiverName: currentPatient.config.caregiverRelation || 'Familiar',
+      targets: {
+        glucoseBeforeMin: currentPatient.config.glucoseTargets.beforeMealMin,
+        glucoseBeforeMax: currentPatient.config.glucoseTargets.beforeMealMax,
+        glucoseAfterMax: currentPatient.config.glucoseTargets.afterMealMax,
+        glucoseLowThreshold: currentPatient.config.glucoseTargets.lowThreshold,
+        pressureSystolicMax: currentPatient.config.pressureTargets.systolicMax,
+        pressureDiastolicMax: currentPatient.config.pressureTargets.diastolicMax,
+      },
+    };
+  }, [currentPatient]);
+
+  const [records, setRecords] = useState<PatientAppRecord[]>(() => {
+    return currentPatient.patientAppRecords && currentPatient.patientAppRecords.length > 0
+      ? currentPatient.patientAppRecords
+      : INITIAL_TODAY_RECORDS;
+  });
+
+  useEffect(() => {
+    const handleSync = () => {
+      const updated = getActivePatient(paramPatientId);
+      if (updated && updated.patientAppRecords) {
+        setRecords(updated.patientAppRecords);
+      }
+    };
+    window.addEventListener('omp_diabetes_sync_event', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener('omp_diabetes_sync_event', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
+  }, [paramPatientId]);
   const [activeTab, setActiveTab] = useState<MobileTabId>('hoje');
   const [activeSheet, setActiveSheet] = useState<ActiveSheetType>(null);
   const [editingRecord, setEditingRecord] = useState<PatientAppRecord | null>(null);
@@ -167,17 +216,19 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
   };
 
   const upsertRecord = (nextRecord: PatientAppRecord) => {
+    addPatientRecordFromMobile(currentPatient.id, nextRecord);
     setRecords((prev) => {
       const exists = prev.some((r) => r.id === nextRecord.id);
       if (exists) {
         return prev.map((r) => (r.id === nextRecord.id ? nextRecord : r));
       }
-      return [...prev, nextRecord];
+      return [nextRecord, ...prev];
     });
     closeSheet();
   };
 
   const upsertMultipleRecords = (nextRecords: MedicationPatientRecord[]) => {
+    nextRecords.forEach((r) => addPatientRecordFromMobile(currentPatient.id, r));
     setRecords((prev) => {
       let updated = [...prev];
       nextRecords.forEach((nextRec) => {
@@ -185,7 +236,7 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
         if (idx >= 0) {
           updated[idx] = nextRec;
         } else {
-          updated = [...updated, nextRec];
+          updated = [nextRec, ...updated];
         }
       });
       return updated;
@@ -297,6 +348,17 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         {activeTab === 'hoje' && (
           <div className="px-4 pt-2 pb-32">
+            {/* Banner de Sincronização ao Consultório + Botão Baixar PWA */}
+            <div className="mb-3.5 bg-[#EAEFEA] border border-[#C6D8CC] rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-2xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#3B5C51] animate-pulse shrink-0" />
+                <span className="text-xs font-dm text-[#1E453A] truncate">
+                  Conectado à <strong>Dra. Carolina</strong>
+                </span>
+              </div>
+              <PWAInstallButton variant="compact" label="Baixar no celular" />
+            </div>
+
             {/* Saudação + data e horário */}
             <div>
               <h1 className="text-[27px] font-bold font-jakarta text-[#0F3A45] tracking-[-0.02em] leading-[1.15]">
