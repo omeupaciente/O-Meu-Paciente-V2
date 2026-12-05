@@ -7,6 +7,7 @@ import { NeutralHomePage } from './pages/NeutralHomePage';
 import { PatientPage } from './pages/patient/PatientPage';
 import { ProjectScreensPage } from './pages/ProjectScreensPage';
 import { PatientMobileAppPage } from './pages/PatientMobileAppPage';
+import { DiabetesAppExperiencePage } from './pages/DiabetesAppExperiencePage';
 import { isSupabaseConfigured, supabase } from './lib/supabaseClient';
 
 export default function App() {

@@ -124,6 +124,16 @@ export function comparePressureToTarget(
     };
   }
 
+  if (systolic < 90 || diastolic < 60) {
+    return {
+      status: 'below',
+      label: 'Abaixo da meta',
+      shortLabel: 'Abaixo',
+      symbol: 'down',
+      metaDescription,
+    };
+  }
+
   return {
     status: 'within',
     label: 'Dentro da meta',

@@ -365,7 +365,7 @@ export const GlucoseSheet: React.FC<GlucoseSheetProps> = ({
         </div>
       )}
 
-      {/* Passo 3: Resultado centralizado + "+ Sintoma ou anotação (opcional)" recolhível (v16) */}
+      {/* Passo 3: Resultado centralizado + Sintomas contextuais (alta/baixa) */}
       {step === 3 && parsedValue !== null && comparison && (
         <div className="space-y-4">
           <button
@@ -444,24 +444,15 @@ export const GlucoseSheet: React.FC<GlucoseSheetProps> = ({
             </p>
           </button>
 
-          {!showSymptomsSection ? (
-            <button
-              type="button"
-              onClick={() => setShowSymptomsSection(true)}
-              className="min-h-[50px] px-4 rounded-[16px] bg-[#FBFBF9] active:bg-[#F3F2EE] border border-[#E0DFDA] text-[#0F3A45] text-[15px] font-bold font-jakarta inline-flex items-center cursor-pointer"
-            >
-              + Sintoma ou anotação (opcional)
-            </button>
-          ) : (
-            <SymptomChipsPicker
-              selected={symptoms}
-              onChangeSelected={setSymptoms}
-              otherSymptomText={otherSymptomText}
-              onChangeOtherSymptomText={setOtherSymptomText}
-              note={note}
-              onChangeNote={setNote}
-            />
-          )}
+          <SymptomChipsPicker
+            selected={symptoms}
+            onChangeSelected={setSymptoms}
+            otherSymptomText={otherSymptomText}
+            onChangeOtherSymptomText={setOtherSymptomText}
+            note={note}
+            onChangeNote={setNote}
+            glucoseStatus={comparison.status}
+          />
 
           <button
             type="button"

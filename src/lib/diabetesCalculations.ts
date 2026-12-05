@@ -149,6 +149,9 @@ export function classifyPressureReading(
   if (systolic >= targets.systolicMax || diastolic >= targets.diastolicMax) {
     return 'above';
   }
+  if (systolic < 90 || diastolic < 60) {
+    return 'below';
+  }
   return 'within';
 }
 

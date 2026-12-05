@@ -21,6 +21,7 @@ interface SymptomChipsPickerProps {
   note: string;
   onChangeNote: (value: string) => void;
   notePlaceholder?: string;
+  glucoseStatus?: 'above' | 'below' | 'within' | 'no_comparison';
 }
 
 const SpiralMiniIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
@@ -109,7 +110,35 @@ export const SymptomChipsPicker: React.FC<SymptomChipsPickerProps> = ({
   note,
   onChangeNote,
   notePlaceholder = 'Ex.: comi mais que o normal no café',
+  glucoseStatus,
 }) => {
+  const filteredOptions = React.useMemo(() => {
+    if (glucoseStatus === 'above') {
+      const highIds: SymptomId[] = [
+        'muita_sede',
+        'urinando_muito',
+        'visao_embacada',
+        'dor_de_cabeca',
+        'cansaco_fraqueza',
+        'outro',
+      ];
+      return SYMPTOM_OPTIONS.filter((opt) => highIds.includes(opt.id));
+    }
+    if (glucoseStatus === 'below') {
+      const lowIds: SymptomId[] = [
+        'tremor',
+        'suor_frio',
+        'coracao_acelerado',
+        'tontura',
+        'fome_forte',
+        'cansaco_fraqueza',
+        'outro',
+      ];
+      return SYMPTOM_OPTIONS.filter((opt) => lowIds.includes(opt.id));
+    }
+    return SYMPTOM_OPTIONS;
+  }, [glucoseStatus]);
+
   const handleToggle = (id: SymptomId) => {
     if (id === 'me_sinto_bem') {
       if (selected.includes('me_sinto_bem')) {
@@ -139,7 +168,8 @@ export const SymptomChipsPicker: React.FC<SymptomChipsPickerProps> = ({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {SYMPTOM_OPTIONS.map((opt) => {
+          {filteredOptions.map((opt) => {
+
             const isSelected = selected.includes(opt.id);
             return (
               <button

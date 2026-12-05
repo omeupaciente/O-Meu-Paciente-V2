@@ -9,6 +9,7 @@ import {
   TrendingUp,
   User,
   ShieldCheck,
+  Clock,
 } from 'lucide-react';
 import {
   INITIAL_TODAY_RECORDS,
@@ -155,6 +156,66 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
     () => computeHomeCareState(records, config),
     [records, config]
   );
+
+  const upcomingItems = useMemo(() => {
+    const list: Array<{ id: string; title: string; scheduledTime: string; countdown: string }> = [];
+
+    const hasBeforeLunchGlucose = todayRecords.some(
+      (r) => r.kind === 'glucose' && r.moment === 'antes_almoco'
+    );
+    const hasLunchInsulin = todayRecords.some((r) => r.kind === 'insulin');
+    const hasAfterLunchGlucose = todayRecords.some(
+      (r) => r.kind === 'glucose' && r.moment === 'depois_almoco'
+    );
+    const hasBeforeDinnerPressure = todayRecords.some(
+      (r) => r.kind === 'pressure' && r.periodLabel.toLowerCase().includes('jantar')
+    );
+    const hasDinnerMedication = todayRecords.some(
+      (r) => r.kind === 'medication' && (r.medicationName || '').toLowerCase().includes('metformina')
+    );
+
+    if (!hasBeforeLunchGlucose) {
+      list.push({
+        id: 'glic_antes_almoco',
+        title: 'Glicemia antes do almoço',
+        scheduledTime: '11h30',
+        countdown: 'Sem registro ainda',
+      });
+    }
+    if (!hasLunchInsulin) {
+      list.push({
+        id: 'insulina_almoco',
+        title: 'Insulina NPH 12 UI · almoço',
+        scheduledTime: '12h00',
+        countdown: 'Sem registro ainda',
+      });
+    }
+    if (!hasAfterLunchGlucose) {
+      list.push({
+        id: 'glic_depois_almoco',
+        title: 'Glicemia depois do almoço',
+        scheduledTime: '13h30',
+        countdown: 'em 50 min',
+      });
+    }
+    if (!hasBeforeDinnerPressure) {
+      list.push({
+        id: 'pressao_jantar',
+        title: 'Pressão antes do jantar',
+        scheduledTime: '18h30',
+        countdown: 'em 5 h 50',
+      });
+    }
+    if (!hasDinnerMedication) {
+      list.push({
+        id: 'metformina_jantar',
+        title: 'Metformina 500 mg · jantar',
+        scheduledTime: '19h00',
+        countdown: 'em 6 h 20',
+      });
+    }
+    return list;
+  }, [todayRecords]);
 
   useEffect(() => {
     return () => {
@@ -494,6 +555,53 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
                 })}
               </div>
             </section>
+
+            {/* Ainda hoje: lista das próximas tarefas planejadas pela médica */}
+            {upcomingItems.length > 0 && (
+              <section
+                aria-label="Tarefas restantes de hoje"
+                className="mt-3.5 bg-[#FFFFFF] border border-[#E0DFDA]/70 rounded-[24px] p-4 shadow-[0_2px_8px_rgba(15,58,69,0.03)]"
+              >
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <h3 className="text-[17px] font-bold font-jakarta text-[#0F3A45]">
+                    Ainda hoje
+                  </h3>
+                  <span className="text-[13px] font-dm text-[#586870]">
+                    Planejado pela médica
+                  </span>
+                </div>
+
+                <div className="divide-y divide-[#EFEEEA]">
+                  {upcomingItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="py-3 flex items-center justify-between gap-3 text-left"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className="w-9 h-9 rounded-[12px] bg-[#F3F2EE] text-[#586870] flex items-center justify-center shrink-0"
+                          aria-hidden="true"
+                        >
+                          <Clock className="w-4 h-4 stroke-[2]" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[15px] font-bold font-jakarta text-[#172A30] leading-snug truncate">
+                            {item.title}
+                          </div>
+                          <div className="text-[13px] font-dm text-[#586870] leading-snug">
+                            {item.scheduledTime}
+                          </div>
+                        </div>
+                      </div>
+
+                      <span className="text-[13px] font-bold font-dm text-[#586870] whitespace-nowrap shrink-0">
+                        {item.countdown}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         )}
 
@@ -505,9 +613,9 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
           />
         )}
 
-        {activeTab === 'consulta' && <ConsultaTab title="Consulta" />}
+        {activeTab === 'consulta' && <ConsultaTab config={config} />}
 
-        {activeTab === 'perfil' && <PerfilTab title="Perfil" />}
+        {activeTab === 'perfil' && <PerfilTab config={config} />}
       </main>
 
       {/* Menu inferior flutuante em pílula: Hoje | Como estou | + Registrar | Consulta | Perfil */}

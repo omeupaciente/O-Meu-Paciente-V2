@@ -920,32 +920,207 @@ export const ComoEstouTab: React.FC<ComoEstouTabProps> = ({
   );
 };
 
-interface PlaceholderTabProps {
-  title: string;
+interface SecondaryTabProps {
+  config: PatientMobileConfig;
 }
 
-export const ConsultaTab: React.FC<PlaceholderTabProps> = ({ title = 'Consulta' }) => {
+export const ConsultaTab: React.FC<SecondaryTabProps> = ({ config }) => {
+  const [consultaDate, setConsultaDate] = useState('10/12/2026');
+  const [consultaTime, setConsultaTime] = useState('14:30');
+  const [isEditingAppointment, setIsEditingAppointment] = useState(false);
+
+  const [patientNotes, setPatientNotes] = useState<string[]>([
+    'Tontura leve ao levantar rápido pela manhã',
+    'Conferir horário da medicação nos fins de semana',
+  ]);
+  const [newNote, setNewNote] = useState('');
+
+  const handleAddNote = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newNote.trim()) return;
+    setPatientNotes((prev) => [...prev, newNote.trim()]);
+    setNewNote('');
+  };
+
+  const handleRemoveNote = (idx: number) => {
+    setPatientNotes((prev) => prev.filter((_, i) => i !== idx));
+  };
+
   return (
-    <div className="px-4 pt-2 pb-28">
-      <h1 className="text-[28px] font-bold font-jakarta text-[#0F3A45] tracking-[-0.02em] leading-[1.15]">
-        {title}
-      </h1>
-      <div className="mt-4 bg-[#FBFBF9] border border-[#E0DFDA]/70 rounded-[24px] p-6">
-        <p className="text-[16px] font-dm text-[#586870]">Em breve</p>
+    <div className="px-4 pt-2 pb-32 space-y-4">
+      {/* Cabeçalho */}
+      <div>
+        <h1 className="text-[27px] font-bold font-jakarta text-[#0F3A45] tracking-[-0.02em] leading-[1.15]">
+          Consulta
+        </h1>
+        <p className="text-[15px] font-dm text-[#586870] mt-1">
+          Informações do seu atendimento com {config.doctorName}.
+        </p>
+      </div>
+
+      {/* Cartão: Sua próxima consulta é: */}
+      <div className="bg-[#0F3A45] text-[#FBFBF9] rounded-[24px] p-5 shadow-[0_4px_16px_rgba(15,58,69,0.15)] space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-[13px] text-[#A6C4CC] font-dm uppercase tracking-wider">
+            Agendamento
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsEditingAppointment(!isEditingAppointment)}
+            className="text-xs text-[#A6C4CC] hover:text-white underline cursor-pointer"
+          >
+            {isEditingAppointment ? 'Salvar' : 'Editar'}
+          </button>
+        </div>
+
+        {isEditingAppointment ? (
+          <div className="space-y-3 pt-1">
+            <div>
+              <label className="block text-xs text-[#A6C4CC] mb-1">Data</label>
+              <input
+                type="text"
+                value={consultaDate}
+                onChange={(e) => setConsultaDate(e.target.value)}
+                className="w-full h-10 px-3 rounded-xl bg-white/10 border border-white/20 text-sm text-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[#A6C4CC] mb-1">Horário</label>
+              <input
+                type="text"
+                value={consultaTime}
+                onChange={(e) => setConsultaTime(e.target.value)}
+                className="w-full h-10 px-3 rounded-xl bg-white/10 border border-white/20 text-sm text-white focus:outline-none"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            <div className="text-[15px] font-dm text-[#FBFBF9]">
+              Sua próxima consulta é:
+            </div>
+            <div className="text-[22px] font-bold font-jakarta leading-snug pt-1">
+              Dia {consultaDate} às {consultaTime}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Cartão 2: Lembrar de: / Dúvidas */}
+      <div className="bg-[#FFFFFF] border border-[#E0DFDA]/70 rounded-[24px] p-5 shadow-[0_2px_8px_rgba(15,58,69,0.03)] space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[18px] font-bold font-jakarta text-[#0F3A45]">
+            Lembrar de:
+          </h2>
+          <span className="text-[13px] font-dm text-[#586870]">
+            {patientNotes.length} salvas
+          </span>
+        </div>
+
+        <p className="text-[15px] font-bold font-jakarta text-[#0F3A45]">
+          Anote aqui suas dúvidas para a consulta
+        </p>
+
+        <form onSubmit={handleAddNote} className="flex gap-2">
+          <input
+            type="text"
+            value={newNote}
+            onChange={(e) => setNewNote(e.target.value)}
+            placeholder="Ex: dúvida sobre a dose..."
+            className="flex-1 min-h-[44px] px-3.5 rounded-xl border border-[#C9CCC8] bg-[#FBFBF9] text-[14px] font-dm text-[#172A30] focus:outline-none focus:border-[#0F3A45]"
+          />
+          <button
+            type="submit"
+            className="min-h-[44px] px-4 rounded-xl bg-[#0F3A45] text-white text-[14px] font-bold font-jakarta cursor-pointer active:bg-[#1A4D5B]"
+          >
+            Adicionar
+          </button>
+        </form>
+
+        <div className="divide-y divide-[#EBEAE5] pt-1">
+          {patientNotes.map((note, idx) => (
+            <div key={idx} className="py-2.5 flex items-center justify-between gap-3 text-left">
+              <span className="text-[14px] font-dm text-[#172A30] leading-snug">
+                • {note}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleRemoveNote(idx)}
+                className="text-xs font-bold text-[#A84A3B] hover:underline p-1 cursor-pointer shrink-0"
+                aria-label={`Remover anotação: ${note}`}
+              >
+                Remover
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 };
 
-export const PerfilTab: React.FC<PlaceholderTabProps> = ({ title = 'Perfil' }) => {
+export const PerfilTab: React.FC<SecondaryTabProps> = ({ config }) => {
   return (
-    <div className="px-4 pt-2 pb-28">
-      <h1 className="text-[28px] font-bold font-jakarta text-[#0F3A45] tracking-[-0.02em] leading-[1.15]">
-        {title}
-      </h1>
-      <div className="mt-4 bg-[#FBFBF9] border border-[#E0DFDA]/70 rounded-[24px] p-6">
-        <p className="text-[16px] font-dm text-[#586870]">Em breve</p>
+    <div className="px-4 pt-2 pb-32 space-y-4">
+      {/* Cabeçalho */}
+      <div>
+        <h1 className="text-[27px] font-bold font-jakarta text-[#0F3A45] tracking-[-0.02em] leading-[1.15]">
+          Perfil
+        </h1>
+      </div>
+
+      {/* Cartão do Paciente */}
+      <div className="bg-[#FFFFFF] border border-[#E0DFDA]/70 rounded-[24px] p-5 shadow-[0_2px_8px_rgba(15,58,69,0.03)] space-y-3">
+        <div>
+          <h2 className="text-[20px] font-bold font-jakarta text-[#0F3A45] leading-snug">
+            Carmen Belarminoi Vieira
+          </h2>
+        </div>
+
+        <div className="pt-2 border-t border-[#EBEAE5] space-y-1.5 text-[15px] font-dm">
+          <div className="text-[#586870]">Acompanhamento:</div>
+          <div className="font-bold text-[#172A30]">Diabetes e hipertensão</div>
+        </div>
+      </div>
+
+      {/* Acessos */}
+      <div className="bg-[#FFFFFF] border border-[#E0DFDA]/70 rounded-[24px] p-5 shadow-[0_2px_8px_rgba(15,58,69,0.03)] space-y-3">
+        <h3 className="text-[17px] font-bold font-jakarta text-[#0F3A45]">
+          Acessos
+        </h3>
+        <div className="space-y-2 text-[15px] font-dm text-[#172A30]">
+          <div className="bg-[#F3F2EE] rounded-xl px-4 py-3 font-semibold">
+            Dona Carmen
+          </div>
+          <div className="bg-[#F3F2EE] rounded-xl px-4 py-3 font-semibold">
+            Odete (filha)
+          </div>
+        </div>
+      </div>
+
+      {/* Nossas metas */}
+      <div className="bg-[#FFFFFF] border border-[#E0DFDA]/70 rounded-[24px] p-5 shadow-[0_2px_8px_rgba(15,58,69,0.03)] space-y-3">
+        <h3 className="text-[17px] font-bold font-jakarta text-[#0F3A45]">
+          Nossas metas
+        </h3>
+
+        <div className="space-y-3 text-[14px] font-dm text-[#586870]">
+          <div className="space-y-1">
+            <div className="font-bold text-[#0F3A45] text-[15px]">Glicemia</div>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>Jejum: {config.targets.glucoseBeforeMin} a {config.targets.glucoseBeforeMax} mg/dL</li>
+              <li>Antes de comer: {config.targets.glucoseBeforeMin} a {config.targets.glucoseBeforeMax} mg/dL</li>
+              <li>Depois de comer: menor que {config.targets.glucoseAfterMax} mg/dL</li>
+            </ul>
+          </div>
+
+          <div className="space-y-1 pt-2 border-t border-[#EBEAE5]">
+            <div className="font-bold text-[#0F3A45] text-[15px]">Pressão</div>
+            <div>Menor que {config.targets.pressureSystolicMax}/{config.targets.pressureDiastolicMax} mmHg</div>
+          </div>
+        </div>
       </div>
     </div>
   );
 };
+
