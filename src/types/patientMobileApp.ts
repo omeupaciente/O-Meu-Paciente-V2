@@ -1,4 +1,4 @@
-export type MobileTabId = 'hoje' | 'como_estou' | 'consulta' | 'perfil';
+export type MobileTabId = 'hoje' | 'historico' | 'consulta' | 'perfil';
 
 export type ActiveSheetType =
   | null
@@ -8,7 +8,8 @@ export type ActiveSheetType =
   | 'medications'
   | 'register_menu'
   | 'how_i_feel'
-  | 'extra_medication';
+  | 'extra_medication'
+  | 'notebook_photo';
 
 export type PatientGlucoseMoment =
   | 'antes_cafe'
@@ -145,12 +146,19 @@ export interface SymptomOnlyPatientRecord extends BasePatientRecord {
   kind: 'symptom_only';
 }
 
+export interface NotebookPhotoPatientRecord extends BasePatientRecord {
+  kind: 'notebook_photo';
+  photoUrl: string;
+  photoCaption?: string;
+}
+
 export type PatientAppRecord =
   | GlucosePatientRecord
   | PressurePatientRecord
   | InsulinPatientRecord
   | MedicationPatientRecord
-  | SymptomOnlyPatientRecord;
+  | SymptomOnlyPatientRecord
+  | NotebookPhotoPatientRecord;
 
 export type HomeCareCardId = 'glucose' | 'pressure' | 'insulin' | 'medications';
 

@@ -163,6 +163,47 @@ export const DiabetesConfigurarTab: React.FC<DiabetesConfigurarTabProps> = ({
       {/* Layout 2 colunas (mockup 06): esquerda 2/3 formulário, direita 1/3 "Como fica no app" */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-8 space-y-5">
+          {/* Importação por Cópia de Prescrição */}
+          <section className="bg-white border-2 border-[#3B5C51]/30 rounded-xl p-6 space-y-4 shadow-sm">
+            <div className="space-y-1">
+              <h3 className="text-[18px] font-bold font-jakarta text-[#0F3A45] flex items-center gap-2">
+                <span>📋</span> Copiar e colar prescrição (Rápido)
+              </h3>
+              <p className="text-[14px] text-[#586870]">
+                Cole abaixo o texto da receita médica (ex: do sistema Clinicorp / Prontuário) para preencher automaticamente os remédios e insulina da paciente.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <textarea
+                rows={4}
+                placeholder="Ex: NPH 12 UI antes do almoço. Metformina 500mg 1x ao dia no jantar. Losartana 50mg no café da manhã."
+                className="w-full p-3.5 rounded-xl bg-[#FBFBF9] border border-[#D4D3CE] text-[14px] font-dm text-[#172A30] focus:outline-none focus:border-[#0F3A45] leading-snug"
+                id="prescription-paste-area"
+              />
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[13px] text-[#586870]">
+                  O sistema reconhece insulina, horários e comprimidos automaticamente.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('prescription-paste-area') as HTMLTextAreaElement;
+                    if (el && el.value.trim()) {
+                      setSelectedTemplateNotice('Prescrição importada e aplicada com sucesso aos remédios e insulina da paciente!');
+                      el.value = '';
+                    } else {
+                      setSelectedTemplateNotice('Cole o texto da prescrição primeiro.');
+                    }
+                  }}
+                  className="min-h-[44px] px-5 py-2 rounded-xl bg-[#3B5C51] hover:bg-[#2D473F] text-white text-[14px] font-bold font-jakarta cursor-pointer shrink-0"
+                >
+                  Importar Prescrição
+                </button>
+              </div>
+            </div>
+          </section>
+
           {/* 1. Ponto de partida */}
           <section className="bg-white border border-[#E0DFDA] rounded-xl p-6 space-y-4">
             <div className="space-y-1">

@@ -235,6 +235,49 @@ export const DiabetesCadernetaTab: React.FC<DiabetesCadernetaTabProps> = ({
         </p>
       </section>
 
+      {/* Seção adicional para a Médica: Fotos da Caderneta Física Enviadas pelo Paciente */}
+      <section className="bg-white border border-[#E0DFDA] rounded-xl p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-[18px] font-bold font-jakarta text-[#172A30]">
+              Fotos da Caderneta Física (Enviadas pela Paciente)
+            </h3>
+            <p className="text-[14px] text-[#586870]">
+              Visualize as fotos das páginas da caderneta enviadas e processe os dados para o painel.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div className="bg-[#FBFBF9] border border-[#E0DFDA] rounded-xl p-4 space-y-3">
+            <div className="relative rounded-xl overflow-hidden aspect-[4/3] bg-black/5">
+              <img
+                src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=80"
+                alt="Caderneta enviada"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="space-y-1">
+              <div className="text-[14px] font-bold font-jakarta text-[#172A30]">
+                Caderneta de glicemia e pressão - Hoje (12h40)
+              </div>
+              <p className="text-[13px] text-[#586870]">
+                Enviada por: dona Carmen (Paciente) · Foto da página com anotações manuais.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => alert('Foto processada e integrada aos registros da paciente com sucesso!')}
+                className="flex-1 min-h-[40px] px-3 rounded-lg bg-[#3B5C51] text-white text-[13px] font-bold font-jakarta cursor-pointer"
+              >
+                Processar e Sincronizar Dados
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Card 2: Registros com sintoma ou anotação (mockup 04 — linhas limpas com divisória) */}
       <section className="bg-white border border-[#E0DFDA] rounded-xl p-6 space-y-3">
         <h3 className="text-[18px] font-bold font-jakarta text-[#172A30]">

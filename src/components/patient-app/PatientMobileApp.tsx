@@ -37,7 +37,7 @@ import {
   RecorderType,
   SymptomOnlyPatientRecord,
 } from '../../types/patientMobileApp';
-import { HowIFeelSheet, RegisterMenuSheet } from './ExtraSheets';
+import { HowIFeelSheet, RegisterMenuSheet, NotebookPhotoSheet } from './ExtraSheets';
 import { GlucoseSheet } from './GlucoseSheet';
 import { InsulinSheet } from './InsulinSheet';
 import { ExtraMedicationSheet, MedicationsSheet } from './MedicationsSheet';
@@ -84,6 +84,12 @@ function getRecordIconDisplay(record: PatientAppRecord): {
       icon: <PillOutlineIcon className="w-5 h-5" />,
     };
   }
+  if (record.kind === 'notebook_photo') {
+    return {
+      bgClass: 'bg-[#E3ECE8] text-[#3B5C51]',
+      icon: <span className="font-bold text-sm">📷</span>,
+    };
+  }
   return {
     bgClass: 'bg-[#F4E6DF] text-[#7B4A37]',
     icon: <Smile className="w-5 h-5" aria-hidden="true" />,
@@ -99,6 +105,16 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
 
   const config = useMemo(() => {
     const isCarmen = currentPatient.profile.name.includes('Carmen');
+    const doctorMeds = currentPatient.treatment && currentPatient.treatment.medications
+      ? currentPatient.treatment.medications.map((m, idx) => ({
+          id: m.id || `med-doc-${idx}`,
+          name: m.name,
+          dose: `${m.dose} · ${m.schedule}`,
+          slotLabel: m.schedule || 'Geral',
+          takenByDefault: false,
+        }))
+      : PATIENT_MOBILE_CONFIG.dailyMedications;
+
     return {
       ...PATIENT_MOBILE_CONFIG,
       patientFullName: currentPatient.profile.name,
@@ -106,6 +122,7 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       doctorName: currentPatient.config.lastUpdatedBy || 'Dra. Carolina Ziliotto',
       doctorShortName: 'Dra. Carolina',
       caregiverName: currentPatient.config.caregiverRelation || 'Familiar',
+      dailyMedications: doctorMeds.length > 0 ? doctorMeds : PATIENT_MOBILE_CONFIG.dailyMedications,
       targets: {
         glucoseBeforeMin: currentPatient.config.glucoseTargets.beforeMealMin,
         glucoseBeforeMax: currentPatient.config.glucoseTargets.beforeMealMax,
@@ -236,8 +253,8 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
     if (activeTab === 'hoje') {
       return buildHomeSpeechText(config, careState, records, recorderName);
     }
-    if (activeTab === 'como_estou') {
-      return `Tela Como estou. Seus registros, para você acompanhar. A ${config.doctorShortName} vê tudo na consulta. Hoje há ${todayRecords.length} registros salvos.`;
+    if (activeTab === 'historico') {
+      return `Tela Histórico. Seus registros anteriores. Hoje há ${todayRecords.length} registros salvos.`;
     }
     if (activeTab === 'consulta') {
       return 'Tela Consulta. Em breve.';
@@ -605,7 +622,7 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
           </div>
         )}
 
-        {activeTab === 'como_estou' && (
+        {activeTab === 'historico' && (
           <ComoEstouTab
             config={config}
             records={records}
@@ -618,7 +635,7 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
         {activeTab === 'perfil' && <PerfilTab config={config} />}
       </main>
 
-      {/* Menu inferior flutuante em pílula: Hoje | Como estou | + Registrar | Consulta | Perfil */}
+      {/* Menu inferior flutuante em pílula: Hoje | Histórico | + Registrar | Consulta | Perfil */}
       <div className="absolute bottom-0 left-0 right-0 px-3 pt-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 pointer-events-none z-20">
         <nav
           aria-label="Navegação principal"
@@ -646,10 +663,10 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
 
           <button
             type="button"
-            onClick={() => handleSelectTab('como_estou')}
-            aria-current={activeTab === 'como_estou' ? 'page' : undefined}
+            onClick={() => handleSelectTab('historico')}
+            aria-current={activeTab === 'historico' ? 'page' : undefined}
             className={`min-h-[54px] px-1 py-1.5 rounded-[20px] flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-              activeTab === 'como_estou'
+              activeTab === 'historico'
                 ? 'bg-[#E5ECEF] text-[#0F3A45]'
                 : 'text-[#586870] active:bg-[#F3F2EE]'
             }`}
@@ -657,10 +674,10 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
             <TrendingUp className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span
               className={`text-[14px] leading-[1.08] font-dm text-center ${
-                activeTab === 'como_estou' ? 'font-bold text-[#0F3A45]' : 'font-medium'
+                activeTab === 'historico' ? 'font-bold text-[#0F3A45]' : 'font-medium'
               }`}
             >
-              Como estou
+              Histórico
             </span>
           </button>
 
@@ -730,6 +747,16 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
           onSelectPressure={() => setActiveSheet('pressure')}
           onSelectHowIFeel={() => setActiveSheet('how_i_feel')}
           onSelectExtraMedication={() => setActiveSheet('extra_medication')}
+          onSelectNotebookPhoto={() => setActiveSheet('notebook_photo')}
+        />
+      )}
+
+      {activeSheet === 'notebook_photo' && (
+        <NotebookPhotoSheet
+          recorderType={recorderType}
+          recorderName={recorderName}
+          onClose={closeSheet}
+          onSave={upsertRecord}
         />
       )}
 

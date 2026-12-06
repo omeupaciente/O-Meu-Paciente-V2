@@ -224,10 +224,10 @@ export const ComoEstouTab: React.FC<ComoEstouTabProps> = ({
     <div className="px-4 pt-2 pb-32">
       {/* Cabeçalho */}
       <h1 className="text-[28px] font-bold font-jakarta text-[#0F3A45] tracking-[-0.02em] leading-[1.15]">
-        Como estou
+        Histórico
       </h1>
       <p className="text-[15px] font-dm text-[#586870] mt-1.5 leading-snug">
-        Seus registros, para você acompanhar. A {config.doctorShortName} vê tudo na consulta.
+        Seus registros anteriores, organizados para você acompanhar.
       </p>
 
       {/* Seletor de período: Hoje | Semana | Mês */}

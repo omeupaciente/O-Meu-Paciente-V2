@@ -327,6 +327,13 @@ export function formatRecordCardDisplay(record: PatientAppRecord): {
       statusText: 'Tomado',
     };
   }
+  if (record.kind === 'notebook_photo') {
+    return {
+      title: 'Caderneta física (Foto)',
+      subtitle: `${record.photoCaption || 'Foto da página'} · ${record.time}`,
+      statusText: 'Salvo',
+    };
+  }
 
   const labels = record.symptoms
     .map((id) => {
