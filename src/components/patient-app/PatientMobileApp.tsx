@@ -22,7 +22,9 @@ import {
 } from '../../lib/patientAppComparisons';
 import {
   getActivePatient,
+  loadDiabetesStore,
   addPatientRecordFromMobile,
+  StoredDiabetesPatient,
 } from '../../lib/diabetesStore';
 import { PWAInstallButton } from '../common/PWAInstallButton';
 import {
@@ -101,16 +103,26 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
 }) => {
   const [searchParams] = useSearchParams();
   const paramPatientId = searchParams.get('p') || searchParams.get('patientId') || undefined;
-  const [currentPatient, setCurrentPatient] = useState(() => getActivePatient(paramPatientId));
+  const [storeVersion, setStoreVersion] = useState(0);
   const [refreshNotice, setRefreshNotice] = useState<string | null>(null);
+
+  const currentPatient = useMemo(() => {
+    const store = loadDiabetesStore();
+    if (paramPatientId) {
+      const found = store.patients.find((p: StoredDiabetesPatient) => p.id === paramPatientId);
+      if (found) return found;
+    }
+    const active = store.patients.find((p: StoredDiabetesPatient) => p.id === store.activePatientId);
+    return active || store.patients[0];
+  }, [paramPatientId, storeVersion]);
 
   const config = useMemo(() => {
     const isCarmen = currentPatient.profile.name.includes('Carmen');
     const doctorMeds = currentPatient.treatment && currentPatient.treatment.medications
-      ? currentPatient.treatment.medications.map((m, idx) => ({
+      ? currentPatient.treatment.medications.map((m: { id?: string; name: string; dose: string; schedule: string }, idx: number) => ({
           id: m.id || `med-doc-${idx}`,
           name: m.name,
-          dose: `${m.dose} · ${m.schedule}`,
+          dose: `${m.dose}${m.schedule ? ` · ${m.schedule}` : ''}`,
           slotLabel: m.schedule || 'Geral',
           takenByDefault: false,
         }))
@@ -158,27 +170,21 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       : INITIAL_TODAY_RECORDS;
   });
 
-  const handleForceRefresh = () => {
-    const fresh = getActivePatient(paramPatientId);
-    if (fresh) {
-      setCurrentPatient(fresh);
-      if (fresh.patientAppRecords) {
-        setRecords(fresh.patientAppRecords);
-      }
+  useEffect(() => {
+    if (currentPatient && currentPatient.patientAppRecords) {
+      setRecords(currentPatient.patientAppRecords);
     }
+  }, [currentPatient]);
+
+  const handleForceRefresh = () => {
+    setStoreVersion((v) => v + 1);
     setRefreshNotice('Dados atualizados com sucesso do painel da médica!');
     setTimeout(() => setRefreshNotice(null), 3500);
   };
 
   useEffect(() => {
     const handleSync = () => {
-      const updated = getActivePatient(paramPatientId);
-      if (updated) {
-        setCurrentPatient(updated);
-        if (updated.patientAppRecords) {
-          setRecords(updated.patientAppRecords);
-        }
-      }
+      setStoreVersion((v) => v + 1);
     };
     window.addEventListener('omp_diabetes_sync_event', handleSync);
     window.addEventListener('storage', handleSync);
@@ -186,7 +192,7 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       window.removeEventListener('omp_diabetes_sync_event', handleSync);
       window.removeEventListener('storage', handleSync);
     };
-  }, [paramPatientId]);
+  }, []);
   const [activeTab, setActiveTab] = useState<MobileTabId>('hoje');
   const [activeSheet, setActiveSheet] = useState<ActiveSheetType>(null);
   const [editingRecord, setEditingRecord] = useState<PatientAppRecord | null>(null);
