@@ -91,11 +91,12 @@ export const DiabetesTratamentoTab: React.FC<DiabetesTratamentoTabProps> = ({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const todayFormatted = new Date().toLocaleDateString('pt-BR');
     const cleaned: TreatmentPlan = {
       ...draft,
       insulins: draft.insulins.filter((i) => i.type.trim() || i.dose.trim()),
       medications: draft.medications.filter((m) => m.name.trim() || m.dose.trim()),
-      lastUpdatedAt: '24/11/2026',
+      lastUpdatedAt: todayFormatted,
     };
     onSaveTreatment(cleaned);
     setSavedNotice('Tratamento salvo no protótipo e atualizado para exibição no app da paciente.');

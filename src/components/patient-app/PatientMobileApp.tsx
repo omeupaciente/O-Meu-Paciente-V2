@@ -101,7 +101,8 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
 }) => {
   const [searchParams] = useSearchParams();
   const paramPatientId = searchParams.get('p') || searchParams.get('patientId') || undefined;
-  const currentPatient = useMemo(() => getActivePatient(paramPatientId), [paramPatientId]);
+  const [currentPatient, setCurrentPatient] = useState(() => getActivePatient(paramPatientId));
+  const [refreshNotice, setRefreshNotice] = useState<string | null>(null);
 
   const config = useMemo(() => {
     const isCarmen = currentPatient.profile.name.includes('Carmen');
@@ -115,6 +116,22 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
         }))
       : PATIENT_MOBILE_CONFIG.dailyMedications;
 
+    const doctorInsulins = currentPatient.treatment && currentPatient.treatment.insulins
+      ? currentPatient.treatment.insulins
+      : [];
+    const firstIns = doctorInsulins[0];
+    const doctorInsulinPlan = firstIns
+      ? {
+          id: firstIns.id || 'ins-custom',
+          name: firstIns.type || 'NPH',
+          orientedDose: Number(firstIns.dose) || 12,
+          slotLabel: firstIns.scheduleInApp || 'Almoço',
+          scheduleTime: '12h00',
+          shortSchedule: `${firstIns.scheduleInApp || 'Almoço'} · ${firstIns.type || 'NPH'} ${firstIns.dose || 12} UI`,
+          agreedDateDisplay: currentPatient.treatment.lastUpdatedAt || 'Hoje',
+        }
+      : PATIENT_MOBILE_CONFIG.insulinPlan;
+
     return {
       ...PATIENT_MOBILE_CONFIG,
       patientFullName: currentPatient.profile.name,
@@ -123,6 +140,7 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       doctorShortName: 'Dra. Carolina',
       caregiverName: currentPatient.config.caregiverRelation || 'Familiar',
       dailyMedications: doctorMeds.length > 0 ? doctorMeds : PATIENT_MOBILE_CONFIG.dailyMedications,
+      insulinPlan: doctorInsulinPlan,
       targets: {
         glucoseBeforeMin: currentPatient.config.glucoseTargets.beforeMealMin,
         glucoseBeforeMax: currentPatient.config.glucoseTargets.beforeMealMax,
@@ -140,11 +158,26 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       : INITIAL_TODAY_RECORDS;
   });
 
+  const handleForceRefresh = () => {
+    const fresh = getActivePatient(paramPatientId);
+    if (fresh) {
+      setCurrentPatient(fresh);
+      if (fresh.patientAppRecords) {
+        setRecords(fresh.patientAppRecords);
+      }
+    }
+    setRefreshNotice('Dados atualizados com sucesso do painel da médica!');
+    setTimeout(() => setRefreshNotice(null), 3500);
+  };
+
   useEffect(() => {
     const handleSync = () => {
       const updated = getActivePatient(paramPatientId);
-      if (updated && updated.patientAppRecords) {
-        setRecords(updated.patientAppRecords);
+      if (updated) {
+        setCurrentPatient(updated);
+        if (updated.patientAppRecords) {
+          setRecords(updated.patientAppRecords);
+        }
       }
     };
     window.addEventListener('omp_diabetes_sync_event', handleSync);
@@ -426,7 +459,13 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         {activeTab === 'hoje' && (
           <div className="px-4 pt-2 pb-32">
-            {/* Banner de Sincronização ao Consultório + Botão Baixar PWA */}
+            {refreshNotice && (
+              <div className="mb-3 bg-[#E9F1EC] border border-[#C6D9CE] rounded-xl p-3 text-[13px] font-medium text-[#172A30]">
+                {refreshNotice}
+              </div>
+            )}
+
+            {/* Banner de Sincronização ao Consultório + Botão Atualizar e Baixar */}
             <div className="mb-3.5 bg-[#EAEFEA] border border-[#C6D8CC] rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-2xs">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#3B5C51] animate-pulse shrink-0" />
@@ -434,7 +473,17 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
                   Conectado à <strong>Dra. Carolina</strong>
                 </span>
               </div>
-              <PWAInstallButton variant="compact" label="Baixar no celular" />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleForceRefresh}
+                  className="px-3 py-1.5 rounded-xl bg-[#0F3A45] hover:bg-[#174E5C] text-white text-[12px] font-bold font-jakarta transition-colors cursor-pointer"
+                  title="Verificar se há novos registros de medicamentos ou planos de tratamento"
+                >
+                  Forçar atualização
+                </button>
+                <PWAInstallButton variant="compact" label="Baixar" />
+              </div>
             </div>
 
             {/* Saudação + data e horário */}
