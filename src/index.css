@@ -35,10 +35,19 @@
     font-family: var(--font-dm);
     background-color: #F3F2EE;
     color: #172A30;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-jakarta);
+  }
+
+  button, input, select, textarea {
+    touch-action: manipulation;
   }
 }
 
