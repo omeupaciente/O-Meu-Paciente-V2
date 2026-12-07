@@ -112,7 +112,7 @@ export const NeutralHomePage: React.FC = () => {
                 Área do consultório
               </h2>
               <p className="text-sm text-[#586870] leading-relaxed">
-                Acesso médico para acompanhar os dados em tempo real da paciente Carmen Belarmino Vieira, caderneta, gráficos e alertas clínicos.
+                Acesso médico para acompanhar os dados em tempo real da paciente Carmen Lúcia Prado, caderneta, gráficos e alertas clínicos.
               </p>
             </div>
 

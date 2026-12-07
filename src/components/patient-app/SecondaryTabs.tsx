@@ -1127,7 +1127,7 @@ export const PerfilTab: React.FC<SecondaryTabProps> = ({ config }) => {
       <div className="bg-[#FFFFFF] border border-[#E0DFDA]/70 rounded-[24px] p-5 shadow-[0_2px_8px_rgba(15,58,69,0.03)] space-y-3">
         <div>
           <h2 className="text-[20px] font-bold font-jakarta text-[#0F3A45] leading-snug">
-            Carmen Belarminoi Vieira
+            {config.patientFullName}
           </h2>
         </div>
 
@@ -1144,10 +1144,10 @@ export const PerfilTab: React.FC<SecondaryTabProps> = ({ config }) => {
         </h3>
         <div className="space-y-2 text-[15px] font-dm text-[#172A30]">
           <div className="bg-[#F3F2EE] rounded-xl px-4 py-3 font-semibold">
-            Dona Carmen
+            {config.preferredName}
           </div>
           <div className="bg-[#F3F2EE] rounded-xl px-4 py-3 font-semibold">
-            Odete (filha)
+            {config.caregiverName}
           </div>
         </div>
       </div>

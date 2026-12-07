@@ -80,7 +80,7 @@ export const NewPatientModal: React.FC<NewPatientModalProps> = ({
               onChange={(e) => setName(e.target.value)}
               required
               className="w-full h-11 px-3.5 rounded-xl border border-[#C5D5D2] bg-white text-sm font-semibold text-[#172A30] focus:outline-none focus:ring-2 focus:ring-[#0F3A45]"
-              placeholder="Ex: Carmen Belarmino Vieira"
+              placeholder="Ex: Carmen Lúcia Prado"
             />
           </div>
 

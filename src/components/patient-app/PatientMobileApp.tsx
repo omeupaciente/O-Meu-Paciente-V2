@@ -109,7 +109,12 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
   const currentPatient = useMemo(() => {
     const store = loadDiabetesStore();
     if (paramPatientId) {
-      const found = store.patients.find((p: StoredDiabetesPatient) => p.id === paramPatientId);
+      const found = store.patients.find(
+        (p: StoredDiabetesPatient) =>
+          p.id === paramPatientId ||
+          (paramPatientId.toLowerCase().includes('carmen') &&
+            (p.id.toLowerCase().includes('carmen') || p.profile.name.toLowerCase().includes('carmen')))
+      );
       if (found) return found;
     }
     const active = store.patients.find((p: StoredDiabetesPatient) => p.id === store.activePatientId);
@@ -132,14 +137,15 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       ? currentPatient.treatment.insulins
       : [];
     const firstIns = doctorInsulins[0];
+    const parsedDose = firstIns ? parseFloat(String(firstIns.dose).replace(',', '.')) || 12 : 12;
     const doctorInsulinPlan = firstIns
       ? {
           id: firstIns.id || 'ins-custom',
           name: firstIns.type || 'NPH',
-          orientedDose: Number(firstIns.dose) || 12,
+          orientedDose: parsedDose,
           slotLabel: firstIns.scheduleInApp || 'Almoço',
           scheduleTime: '12h00',
-          shortSchedule: `${firstIns.scheduleInApp || 'Almoço'} · ${firstIns.type || 'NPH'} ${firstIns.dose || 12} UI`,
+          shortSchedule: `${firstIns.scheduleInApp || 'Almoço'} · ${firstIns.type || 'NPH'} ${parsedDose} UI`,
           agreedDateDisplay: currentPatient.treatment.lastUpdatedAt || 'Hoje',
         }
       : PATIENT_MOBILE_CONFIG.insulinPlan;
@@ -150,7 +156,7 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       preferredName: isCarmen ? 'Dona Carmen' : currentPatient.profile.name.split(' ')[0],
       doctorName: currentPatient.config.lastUpdatedBy || 'Dra. Carolina Ziliotto',
       doctorShortName: 'Dra. Carolina',
-      caregiverName: currentPatient.config.caregiverRelation || 'Familiar',
+      caregiverName: currentPatient.config.caregiverRelation || 'Ana (filha)',
       dailyMedications: doctorMeds,
       insulinPlan: doctorInsulinPlan,
       targets: {
@@ -225,11 +231,18 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
     });
 
     config.dailyMedications.forEach((med, idx) => {
-      const isTaken = Array.from(takenMedNames).some((t) => t.includes(med.name.toLowerCase()));
+      const medNameLower = med.name.toLowerCase().trim();
+      const isTaken = Array.from(takenMedNames).some((t) => {
+        const tLower = t.trim();
+        return tLower.includes(medNameLower) || medNameLower.includes(tLower);
+      });
       if (!isTaken) {
+        const doseClean = med.dose.toLowerCase().includes(med.slotLabel.toLowerCase())
+          ? med.dose
+          : `${med.dose} · ${med.slotLabel}`;
         list.push({
           id: `upcoming-med-${med.id || idx}`,
-          title: `${med.name} ${med.dose} · ${med.slotLabel}`,
+          title: `${med.name} ${doseClean}`,
           scheduledTime: med.slotLabel || 'Horário programado',
           countdown: 'Sem registro ainda',
         });

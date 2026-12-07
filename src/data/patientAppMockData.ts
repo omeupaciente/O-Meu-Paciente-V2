@@ -43,7 +43,7 @@ export const PATIENT_MOBILE_CONFIG: PatientMobileConfig = {
   dailyMedications: [
     {
       id: 'med-losartana',
-      name: 'Losartana',
+      name: 'Losartana Potássica',
       dose: '50 mg · café da manhã',
       slotLabel: 'Café da manhã',
       takenByDefault: true,
@@ -179,9 +179,9 @@ export const INITIAL_TODAY_RECORDS: PatientAppRecord[] = [
     id: 'rec-init-m1',
     kind: 'medication',
     medicationId: 'med-losartana',
-    medicationName: 'Losartana 50 mg',
+    medicationName: 'Losartana Potássica 50 mg',
     slotLabel: 'Café da manhã',
-    medicationsTaken: ['Losartana'],
+    medicationsTaken: ['Losartana Potássica', 'Losartana'],
     dateLabel: 'Hoje',
     time: '7h30',
     recordedBy: 'paciente',

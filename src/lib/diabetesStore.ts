@@ -44,33 +44,33 @@ export interface DiabetesStoreData {
 }
 
 function getInitialStore(): DiabetesStoreData {
-  const defaultPatientId = 'pac-carmen-belarmino';
+  const defaultPatientId = 'pat-carol-carmen';
   const today = new Date().toISOString().split('T')[0];
 
   const defaultPatient: StoredDiabetesPatient = {
     id: defaultPatientId,
-    cpf: '056.447.489-44',
-    phone: '(44) 99987-4993',
+    cpf: '***.618.240-**',
+    phone: '(44) 99912-3408',
     profile: {
-      name: 'Carmen Belarmino Vieira',
-      age: 68,
+      name: 'Carmen Lúcia Prado',
+      age: 85,
       gender: 'Feminino',
-      cityUf: 'Maringá/PR',
+      cityUf: 'Umuarama/PR',
       specialty: 'Endocrinologia',
-      caregiverNote: 'WhatsApp: (44) 99987-4993 · CPF: 056.447.489-44',
+      caregiverNote: 'WhatsApp: (44) 99912-3408 · Cuidadora: Ana (filha)',
       trackingSummary: 'Acompanhamento: glicemia, insulina e pressão arterial',
-      lastVisitDate: '2026-11-20',
+      lastVisitDate: '2026-10-25',
       referenceToday: today,
       lastExam: {
         name: 'HbA1c',
-        value: '7,4%',
-        date: '15/11/2026',
+        value: '7,6%',
+        date: '05/11/2026',
       },
     },
     config: {
       ...INITIAL_DIABETES_CONFIG,
       appUserMode: 'paciente_e_cuidador',
-      caregiverRelation: 'Familiar',
+      caregiverRelation: 'Ana (filha)',
       lastUpdatedBy: 'Dra. Carolina Ziliotto',
     },
     treatment: {
@@ -108,6 +108,23 @@ export function loadDiabetesStore(): DiabetesStoreData {
       return initial;
     }
     parsed.patients.forEach((p: StoredDiabetesPatient) => {
+      const isCarmen =
+        p.id === 'pat-carol-carmen' ||
+        p.id === 'pac-carmen-belarmino' ||
+        p.profile?.name?.toLowerCase().includes('carmen');
+
+      if (isCarmen) {
+        p.profile.name = 'Carmen Lúcia Prado';
+        p.profile.age = 85;
+        p.profile.cityUf = 'Umuarama/PR';
+        p.cpf = '***.618.240-**';
+        p.phone = '(44) 99912-3408';
+        if (p.config) {
+          p.config.caregiverRelation = 'Ana (filha)';
+          p.config.lastUpdatedBy = 'Dra. Carolina Ziliotto';
+        }
+      }
+
       if (!p.treatment) {
         p.treatment = { ...INITIAL_TREATMENT_PLAN };
       } else {
@@ -119,6 +136,16 @@ export function loadDiabetesStore(): DiabetesStoreData {
         }
       }
     });
+
+    if (parsed.activePatientId === 'pac-carmen-belarmino') {
+      const hasCarmen = parsed.patients.find(
+        (p: StoredDiabetesPatient) => p.id === 'pat-carol-carmen' || p.id === 'pac-carmen-belarmino'
+      );
+      if (hasCarmen) {
+        parsed.activePatientId = hasCarmen.id;
+      }
+    }
+
     return parsed;
   } catch {
     return getInitialStore();
@@ -138,7 +165,12 @@ export function saveDiabetesStore(data: DiabetesStoreData): void {
 export function getActivePatient(patientId?: string): StoredDiabetesPatient {
   const store = loadDiabetesStore();
   if (patientId) {
-    const found = store.patients.find((p) => p.id === patientId);
+    const found = store.patients.find(
+      (p) =>
+        p.id === patientId ||
+        (patientId.toLowerCase().includes('carmen') &&
+          (p.id.toLowerCase().includes('carmen') || p.profile.name.toLowerCase().includes('carmen')))
+    );
     if (found) return found;
   }
   const active = store.patients.find((p) => p.id === store.activePatientId);

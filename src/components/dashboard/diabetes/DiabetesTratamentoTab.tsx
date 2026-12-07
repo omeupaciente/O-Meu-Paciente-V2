@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, Smartphone, X } from 'lucide-react';
 import {
   DiabetesPatientProfile,
@@ -28,6 +28,14 @@ export const DiabetesTratamentoTab: React.FC<DiabetesTratamentoTabProps> = ({
   }));
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [showPatientPreview, setShowPatientPreview] = useState(false);
+
+  useEffect(() => {
+    setDraft({
+      ...treatment,
+      insulins: treatment.insulins.map((i) => ({ ...i })),
+      medications: treatment.medications.map((m) => ({ ...m })),
+    });
+  }, [treatment]);
 
   const handleUpdateInsulin = (
     idx: number,

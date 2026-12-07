@@ -313,13 +313,13 @@ export const INITIAL_TREATMENT_PLAN: TreatmentPlan = {
     },
     {
       id: 'med-2',
-      name: 'Losartana',
+      name: 'Losartana Potássica',
       dose: '50 mg',
       schedule: 'Café da manhã',
     },
   ],
   agreedPlan:
-    'Manter a insulina NPH 12 UI no almoço. Medir a glicemia também 2 horas depois do almoço, por 30 dias.',
+    'Manter a insulina NPH 12 UI no almoço. Tomar Metformina 500 mg no jantar e Losartana Potássica 50 mg no café da manhã. Medir a glicemia também 2 horas depois do almoço, por 30 dias.',
   requestedExamsText: 'Hemoglobina glicada, creatinina',
   nextAppointmentDisplay: '15/01/2027',
   lastUpdatedAt: '25/10/2026',

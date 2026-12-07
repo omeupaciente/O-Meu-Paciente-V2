@@ -442,7 +442,11 @@ Exportado via O Meu Paciente.`;
           </button>
         )}
 
-        {record.patient.name.toLowerCase().includes('darcy') && (
+        {(record.patient.name.toLowerCase().includes('carmen') ||
+          record.patient.name.toLowerCase().includes('darcy') ||
+          record.preConsulta?.specialty === 'Endocrinologia' ||
+          record.preConsulta?.declaredComorbidities?.some((c) => c.toLowerCase().includes('diabetes')) ||
+          record.preConsulta?.medicationsInUse?.some((m) => m.name.toLowerCase().includes('insulina'))) && (
           <button
             type="button"
             onClick={() => setActiveTab('diabetes')}
@@ -462,7 +466,7 @@ Exportado via O Meu Paciente.`;
 
       {/* 4. MAIN CONTENT AREA */}
       {activeTab === 'diabetes' ? (
-        <AppDiabetesView onSignalCountChange={setDiabetesSignalCount} />
+        <AppDiabetesView onSignalCountChange={setDiabetesSignalCount} patientId={record.patient.id} />
       ) : activeTab === 'avaliacoes' && hasEfca ? (
         <EfcaEvaluationView record={record} />
       ) : activeTab === 'resumo' ? (
@@ -605,9 +609,29 @@ Exportado via O Meu Paciente.`;
                   <span className="text-xs text-[#7F8C91] block">
                     Como a paciente escreveu
                   </span>
-                  <div className="text-xs font-medium text-[#172A30] space-y-1">
-                    <p>Levotiroxina 50 mcg, em jejum</p>
-                    <p>Metformina 500 mg, no jantar</p>
+                  <div className="text-xs font-medium text-[#172A30] space-y-1.5">
+                    {preConsulta?.medicationsInUse && preConsulta.medicationsInUse.length > 0 ? (
+                      preConsulta.medicationsInUse.map((med, idx) => (
+                        <div key={idx} className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-[#F8F8F6] border border-[#EBEAE5]">
+                          <div>
+                            <span className="font-bold text-[#172A30]">{med.name}</span>
+                            <span className="text-[#586870]"> · {med.dosage}</span>
+                            {med.frequency && (
+                              <span className="text-[#7F8C91] block sm:inline sm:ml-1">
+                                ({med.frequency})
+                              </span>
+                            )}
+                          </div>
+                          {med.name.toLowerCase().includes('insulina') && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E5ECEF] text-[#0F3A45] border border-[#CCD8D6] shrink-0">
+                              Insulina
+                            </span>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-[#7F8C91]">Nenhum medicamento informado</p>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -663,12 +687,18 @@ Exportado via O Meu Paciente.`;
                     Diagnósticos declarados
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
-                      Hipotireoidismo
-                    </span>
-                    <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
-                      Pré-diabetes
-                    </span>
+                    {preConsulta?.declaredComorbidities && preConsulta.declaredComorbidities.length > 0 ? (
+                      preConsulta.declaredComorbidities.map((item, idx) => (
+                        <span
+                          key={idx}
+                          className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]"
+                        >
+                          {item}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-[#7F8C91]">Nenhum diagnóstico declarado</span>
+                    )}
                   </div>
                   <span className="text-[11px] text-[#7F8C91] block mt-1">
                     Declarados pela paciente, sem confirmação clínica.
@@ -705,18 +735,18 @@ Exportado via O Meu Paciente.`;
                   Sente com frequência
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
-                    Ganho de peso
-                  </span>
-                  <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
-                    Queda de cabelo
-                  </span>
-                  <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
-                    Inchaço
-                  </span>
-                  <span className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]">
-                    Dificuldade de concentração
-                  </span>
+                  {preConsulta?.symptomsTags && preConsulta.symptomsTags.length > 0 ? (
+                    preConsulta.symptomsTags.map((sym, idx) => (
+                      <span
+                        key={idx}
+                        className="px-3 py-1 rounded-md bg-[#EBEAE5] text-[#172A30] text-xs font-medium border border-[#E0DFDA]"
+                      >
+                        {sym}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-xs text-[#7F8C91]">Nenhum sintoma frequente relatado</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -1068,9 +1098,29 @@ Exportado via O Meu Paciente.`;
                 <span className="text-xs text-[#7F8C91] block">
                   Como a paciente escreveu
                 </span>
-                <div className="text-xs font-medium text-[#172A30] space-y-1">
-                  <p>Levotiroxina 50 mcg, em jejum</p>
-                  <p>Metformina 500 mg, no jantar</p>
+                <div className="text-xs font-medium text-[#172A30] space-y-1.5">
+                  {preConsulta?.medicationsInUse && preConsulta.medicationsInUse.length > 0 ? (
+                    preConsulta.medicationsInUse.map((med, idx) => (
+                      <div key={idx} className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-[#F8F8F6] border border-[#EBEAE5]">
+                        <div>
+                          <span className="font-bold text-[#172A30]">{med.name}</span>
+                          <span className="text-[#586870]"> · {med.dosage}</span>
+                          {med.frequency && (
+                            <span className="text-[#7F8C91] block sm:inline sm:ml-1">
+                              ({med.frequency})
+                            </span>
+                          )}
+                        </div>
+                        {med.name.toLowerCase().includes('insulina') && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E5ECEF] text-[#0F3A45] border border-[#CCD8D6] shrink-0">
+                            Insulina
+                          </span>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-[#7F8C91]">Nenhum medicamento informado</p>
+                  )}
                 </div>
                 <button
                   type="button"

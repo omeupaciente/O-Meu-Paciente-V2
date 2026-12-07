@@ -49,6 +49,7 @@ import { NewPatientModal } from './NewPatientModal';
 
 interface AppDiabetesViewProps {
   onSignalCountChange?: (count: number) => void;
+  patientId?: string;
 }
 
 const SUB_TABS: { id: DiabetesSubTab; label: string }[] = [
@@ -69,9 +70,10 @@ const PERIOD_OPTIONS: { id: PeriodOption; label: string }[] = [
 
 export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
   onSignalCountChange,
+  patientId,
 }) => {
   const [storeData, setStoreData] = useState(() => loadDiabetesStore());
-  const [activePatient, setActivePatient] = useState<StoredDiabetesPatient>(() => getActivePatient());
+  const [activePatient, setActivePatient] = useState<StoredDiabetesPatient>(() => getActivePatient(patientId));
   const [subTab, setSubTab] = useState<DiabetesSubTab>('resumo');
   const [period, setPeriod] = useState<PeriodOption>('since_last_visit');
 
@@ -81,12 +83,19 @@ export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [isPatientDropdownOpen, setIsPatientDropdownOpen] = useState(false);
 
+  useEffect(() => {
+    if (patientId) {
+      const p = getActivePatient(patientId);
+      setActivePatient(p);
+    }
+  }, [patientId]);
+
   // Sync listener: re-renders instantly when Carmen or patient submits from their phone
   useEffect(() => {
     const handleSync = () => {
       const freshStore = loadDiabetesStore();
       setStoreData(freshStore);
-      const freshPatient = getActivePatient(freshStore.activePatientId);
+      const freshPatient = getActivePatient(patientId || freshStore.activePatientId);
       setActivePatient(freshPatient);
     };
 
@@ -96,7 +105,7 @@ export const AppDiabetesView: React.FC<AppDiabetesViewProps> = ({
       window.removeEventListener('omp_diabetes_sync_event', handleSync);
       window.removeEventListener('storage', handleSync);
     };
-  }, []);
+  }, [patientId]);
 
   const handleSelectPatient = (id: string) => {
     setActivePatientId(id);

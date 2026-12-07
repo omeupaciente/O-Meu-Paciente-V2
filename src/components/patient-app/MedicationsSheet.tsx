@@ -34,16 +34,41 @@ export const MedicationsSheet: React.FC<MedicationsSheetProps> = ({
     if (rec.kind === 'medication' && !rec.isExtra) {
       rec.medicationsTaken.forEach((name) => {
         if (!editingRecord || editingRecord.id !== rec.id) {
-          takenMap.set(name, rec.time);
+          takenMap.set(name.toLowerCase().trim(), rec.time);
         }
       });
+      if (rec.medicationName) {
+        if (!editingRecord || editingRecord.id !== rec.id) {
+          takenMap.set(rec.medicationName.toLowerCase().trim(), rec.time);
+        }
+      }
     }
   });
+
+  const getTakenTime = (medName: string): string | undefined => {
+    const target = medName.toLowerCase().trim();
+    for (const [recordedName, time] of takenMap.entries()) {
+      if (
+        recordedName === target ||
+        recordedName.includes(target) ||
+        target.includes(recordedName)
+      ) {
+        return time;
+      }
+    }
+    return undefined;
+  };
 
   const [checkedIds, setCheckedIds] = useState<string[]>(() => {
     if (editingRecord) {
       return medications
-        .filter((m) => editingRecord.medicationsTaken.includes(m.name))
+        .filter((m) =>
+          editingRecord.medicationsTaken.some((name) => {
+            const a = name.toLowerCase().trim();
+            const b = m.name.toLowerCase().trim();
+            return a.includes(b) || b.includes(a);
+          })
+        )
         .map((m) => m.id);
     }
     return [];
@@ -83,7 +108,7 @@ export const MedicationsSheet: React.FC<MedicationsSheetProps> = ({
     onSaveMultiple(nextRecords);
   };
 
-  const nextPending = medications.find((m) => !takenMap.has(m.name));
+  const nextPending = medications.find((m) => !getTakenTime(m.name));
   const sheetTitle = editingRecord
     ? 'Corrigir remédio'
     : nextPending
@@ -95,7 +120,7 @@ export const MedicationsSheet: React.FC<MedicationsSheetProps> = ({
       <div className="space-y-4">
         <div className="space-y-3">
           {medications.map((med) => {
-            const alreadyTakenTime = takenMap.get(med.name);
+            const alreadyTakenTime = getTakenTime(med.name);
             const checked = checkedIds.includes(med.id);
 
             if (alreadyTakenTime) {
