@@ -118,17 +118,17 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
 
   const config = useMemo(() => {
     const isCarmen = currentPatient.profile.name.includes('Carmen');
-    const doctorMeds = currentPatient.treatment && currentPatient.treatment.medications
+    const doctorMeds = currentPatient.treatment && currentPatient.treatment.medications && currentPatient.treatment.medications.length > 0
       ? currentPatient.treatment.medications.map((m: { id?: string; name: string; dose: string; schedule: string }, idx: number) => ({
           id: m.id || `med-doc-${idx}`,
           name: m.name,
-          dose: `${m.dose}${m.schedule ? ` · ${m.schedule}` : ''}`,
+          dose: m.dose,
           slotLabel: m.schedule || 'Geral',
           takenByDefault: false,
         }))
       : PATIENT_MOBILE_CONFIG.dailyMedications;
 
-    const doctorInsulins = currentPatient.treatment && currentPatient.treatment.insulins
+    const doctorInsulins = currentPatient.treatment && currentPatient.treatment.insulins && currentPatient.treatment.insulins.length > 0
       ? currentPatient.treatment.insulins
       : [];
     const firstIns = doctorInsulins[0];
@@ -151,7 +151,7 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       doctorName: currentPatient.config.lastUpdatedBy || 'Dra. Carolina Ziliotto',
       doctorShortName: 'Dra. Carolina',
       caregiverName: currentPatient.config.caregiverRelation || 'Familiar',
-      dailyMedications: doctorMeds.length > 0 ? doctorMeds : PATIENT_MOBILE_CONFIG.dailyMedications,
+      dailyMedications: doctorMeds,
       insulinPlan: doctorInsulinPlan,
       targets: {
         glucoseBeforeMin: currentPatient.config.glucoseTargets.beforeMealMin,
@@ -216,21 +216,47 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
   const upcomingItems = useMemo(() => {
     const list: Array<{ id: string; title: string; scheduledTime: string; countdown: string }> = [];
 
+    const takenMedNames = new Set<string>();
+    todayRecords.forEach((r) => {
+      if (r.kind === 'medication') {
+        (r.medicationsTaken || []).forEach((name) => takenMedNames.add(name.toLowerCase()));
+        if (r.medicationName) takenMedNames.add(r.medicationName.toLowerCase());
+      }
+    });
+
+    config.dailyMedications.forEach((med, idx) => {
+      const isTaken = Array.from(takenMedNames).some((t) => t.includes(med.name.toLowerCase()));
+      if (!isTaken) {
+        list.push({
+          id: `upcoming-med-${med.id || idx}`,
+          title: `${med.name} ${med.dose} · ${med.slotLabel}`,
+          scheduledTime: med.slotLabel || 'Horário programado',
+          countdown: 'Sem registro ainda',
+        });
+      }
+    });
+
+    const hasLunchInsulin = todayRecords.some((r) => r.kind === 'insulin');
+    if (!hasLunchInsulin && config.insulinPlan) {
+      list.push({
+        id: 'upcoming-insulin',
+        title: `${config.insulinPlan.name} ${config.insulinPlan.orientedDose} UI · ${config.insulinPlan.slotLabel}`,
+        scheduledTime: config.insulinPlan.scheduleTime || '12h00',
+        countdown: 'Sem registro ainda',
+      });
+    }
+
     const hasBeforeLunchGlucose = todayRecords.some(
       (r) => r.kind === 'glucose' && r.moment === 'antes_almoco'
     );
-    const hasLunchInsulin = todayRecords.some((r) => r.kind === 'insulin');
     const hasAfterLunchGlucose = todayRecords.some(
       (r) => r.kind === 'glucose' && r.moment === 'depois_almoco'
     );
     const hasBeforeDinnerPressure = todayRecords.some(
       (r) => r.kind === 'pressure' && r.periodLabel.toLowerCase().includes('jantar')
     );
-    const hasDinnerMedication = todayRecords.some(
-      (r) => r.kind === 'medication' && (r.medicationName || '').toLowerCase().includes('metformina')
-    );
 
-    if (!hasBeforeLunchGlucose) {
+    if (!hasBeforeLunchGlucose && currentPatient.config.activeMoments.includes('antes_almoco')) {
       list.push({
         id: 'glic_antes_almoco',
         title: 'Glicemia antes do almoço',
@@ -238,40 +264,24 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
         countdown: 'Sem registro ainda',
       });
     }
-    if (!hasLunchInsulin) {
-      list.push({
-        id: 'insulina_almoco',
-        title: 'Insulina NPH 12 UI · almoço',
-        scheduledTime: '12h00',
-        countdown: 'Sem registro ainda',
-      });
-    }
-    if (!hasAfterLunchGlucose) {
+    if (!hasAfterLunchGlucose && currentPatient.config.activeMoments.includes('depois_almoco')) {
       list.push({
         id: 'glic_depois_almoco',
         title: 'Glicemia depois do almoço',
         scheduledTime: '13h30',
-        countdown: 'em 50 min',
+        countdown: 'Sem registro ainda',
       });
     }
-    if (!hasBeforeDinnerPressure) {
+    if (!hasBeforeDinnerPressure && currentPatient.config.pressureFrequency !== 'nao_acompanhar') {
       list.push({
         id: 'pressao_jantar',
-        title: 'Pressão antes do jantar',
+        title: 'Pressão arterial',
         scheduledTime: '18h30',
-        countdown: 'em 5 h 50',
-      });
-    }
-    if (!hasDinnerMedication) {
-      list.push({
-        id: 'metformina_jantar',
-        title: 'Metformina 500 mg · jantar',
-        scheduledTime: '19h00',
-        countdown: 'em 6 h 20',
+        countdown: 'Sem registro ainda',
       });
     }
     return list;
-  }, [todayRecords]);
+  }, [todayRecords, config, currentPatient]);
 
   useEffect(() => {
     return () => {
