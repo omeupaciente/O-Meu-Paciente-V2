@@ -107,6 +107,18 @@ export function loadDiabetesStore(): DiabetesStoreData {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
       return initial;
     }
+    parsed.patients.forEach((p: StoredDiabetesPatient) => {
+      if (!p.treatment) {
+        p.treatment = { ...INITIAL_TREATMENT_PLAN };
+      } else {
+        if (!p.treatment.medications || p.treatment.medications.length === 0) {
+          p.treatment.medications = [...INITIAL_TREATMENT_PLAN.medications];
+        }
+        if (!p.treatment.insulins || p.treatment.insulins.length === 0) {
+          p.treatment.insulins = [...INITIAL_TREATMENT_PLAN.insulins];
+        }
+      }
+    });
     return parsed;
   } catch {
     return getInitialStore();

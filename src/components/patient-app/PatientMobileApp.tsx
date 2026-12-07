@@ -122,7 +122,7 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
       ? currentPatient.treatment.medications.map((m: { id?: string; name: string; dose: string; schedule: string }, idx: number) => ({
           id: m.id || `med-doc-${idx}`,
           name: m.name,
-          dose: m.dose,
+          dose: `${m.dose}${m.schedule ? ` · ${m.schedule.toLowerCase()}` : ''}`,
           slotLabel: m.schedule || 'Geral',
           takenByDefault: false,
         }))
@@ -695,7 +695,9 @@ export const PatientMobileApp: React.FC<PatientMobileAppProps> = ({
           />
         )}
 
-        {activeTab === 'consulta' && <ConsultaTab config={config} />}
+        {activeTab === 'consulta' && (
+          <ConsultaTab config={config} treatment={currentPatient.treatment} />
+        )}
 
         {activeTab === 'perfil' && <PerfilTab config={config} />}
       </main>

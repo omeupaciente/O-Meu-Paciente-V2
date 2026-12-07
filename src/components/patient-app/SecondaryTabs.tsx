@@ -20,6 +20,7 @@ import {
   TargetComparisonResult,
   WeeklyGlucoseSummaryItem,
 } from '../../types/patientMobileApp';
+import { TreatmentPlan } from '../../types/diabetesApp';
 import { DropletOutlineIcon, PulseOutlineIcon } from './PatientAppBrand';
 
 type ComoEstouPeriod = 'hoje' | 'semana' | 'mes';
@@ -922,10 +923,11 @@ export const ComoEstouTab: React.FC<ComoEstouTabProps> = ({
 
 interface SecondaryTabProps {
   config: PatientMobileConfig;
+  treatment?: TreatmentPlan;
 }
 
-export const ConsultaTab: React.FC<SecondaryTabProps> = ({ config }) => {
-  const [consultaDate, setConsultaDate] = useState('10/12/2026');
+export const ConsultaTab: React.FC<SecondaryTabProps> = ({ config, treatment }) => {
+  const [consultaDate, setConsultaDate] = useState(treatment?.nextAppointmentDisplay || '15/01/2027');
   const [consultaTime, setConsultaTime] = useState('14:30');
   const [isEditingAppointment, setIsEditingAppointment] = useState(false);
 
@@ -946,19 +948,71 @@ export const ConsultaTab: React.FC<SecondaryTabProps> = ({ config }) => {
     setPatientNotes((prev) => prev.filter((_, i) => i !== idx));
   };
 
+  const insulinsList = treatment?.insulins || [];
+  const medsList = treatment?.medications || [];
+
   return (
-    <div className="px-4 pt-2 pb-32 space-y-4">
+    <div className="px-4 pt-2 pb-32 space-y-4 font-dm">
       {/* Cabeçalho */}
       <div>
         <h1 className="text-[27px] font-bold font-jakarta text-[#0F3A45] tracking-[-0.02em] leading-[1.15]">
-          Consulta
+          Consulta · O que combinamos
         </h1>
         <p className="text-[15px] font-dm text-[#586870] mt-1">
           Informações do seu atendimento com {config.doctorName}.
         </p>
       </div>
 
-      {/* Cartão: Sua próxima consulta é: */}
+      {/* Aviso legal obrigatório */}
+      <div className="p-3.5 rounded-xl bg-[#FEF6E7] border border-[#E8D4B0] text-[#7A500C] text-[14px] font-medium leading-relaxed">
+        Não é prescrição: este resumo organiza o que combinamos em consulta. A receita continua sendo a do prontuário.
+      </div>
+
+      {/* Insulina */}
+      <div className="bg-[#FFFFFF] border border-[#E0DFDA]/70 rounded-[24px] p-5 shadow-[0_2px_8px_rgba(15,58,69,0.03)] space-y-2">
+        <h3 className="text-[17px] font-bold font-jakarta text-[#0F3A45]">Insulina</h3>
+        {insulinsList.length === 0 ? (
+          <p className="text-[14px] text-[#586870]">Nenhuma insulina cadastrada.</p>
+        ) : (
+          insulinsList.map((i) => (
+            <div key={i.id} className="text-[15px] text-[#172A30]">
+              <strong>{i.type}</strong> · {/ui/i.test(i.dose) ? i.dose : `${i.dose} UI`} · {i.scheduleInApp}
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Medicamentos */}
+      <div className="bg-[#FFFFFF] border border-[#E0DFDA]/70 rounded-[24px] p-5 shadow-[0_2px_8px_rgba(15,58,69,0.03)] space-y-2">
+        <h3 className="text-[17px] font-bold font-jakarta text-[#0F3A45]">Medicamentos</h3>
+        {medsList.length === 0 ? (
+          <p className="text-[14px] text-[#586870]">Nenhum medicamento cadastrado.</p>
+        ) : (
+          medsList.map((m) => (
+            <div key={m.id} className="text-[15px] text-[#172A30]">
+              <strong>{m.name}</strong> · {m.dose} · {m.schedule}
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* O que combinamos */}
+      {treatment?.agreedPlan && (
+        <div className="bg-[#FFFFFF] border border-[#E0DFDA]/70 rounded-[24px] p-5 shadow-[0_2px_8px_rgba(15,58,69,0.03)] space-y-2">
+          <h3 className="text-[17px] font-bold font-jakarta text-[#0F3A45]">O que combinamos</h3>
+          <p className="text-[15px] text-[#172A30] leading-relaxed">{treatment.agreedPlan}</p>
+        </div>
+      )}
+
+      {/* Exames pedidos */}
+      {treatment?.requestedExamsText && (
+        <div className="bg-[#FFFFFF] border border-[#E0DFDA]/70 rounded-[24px] p-5 shadow-[0_2px_8px_rgba(15,58,69,0.03)] space-y-2">
+          <h3 className="text-[17px] font-bold font-jakarta text-[#0F3A45]">Exames pedidos</h3>
+          <p className="text-[15px] text-[#172A30]">{treatment.requestedExamsText}</p>
+        </div>
+      )}
+
+      {/* Cartão: Próxima consulta */}
       <div className="bg-[#0F3A45] text-[#FBFBF9] rounded-[24px] p-5 shadow-[0_4px_16px_rgba(15,58,69,0.15)] space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="text-[13px] text-[#A6C4CC] font-dm uppercase tracking-wider">
@@ -1000,7 +1054,7 @@ export const ConsultaTab: React.FC<SecondaryTabProps> = ({ config }) => {
               Sua próxima consulta é:
             </div>
             <div className="text-[22px] font-bold font-jakarta leading-snug pt-1">
-              Dia {consultaDate} às {consultaTime}
+              Dia {treatment?.nextAppointmentDisplay || consultaDate} às {consultaTime}
             </div>
           </div>
         )}
