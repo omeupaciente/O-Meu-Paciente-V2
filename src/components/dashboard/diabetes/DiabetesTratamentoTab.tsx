@@ -28,6 +28,7 @@ export const DiabetesTratamentoTab: React.FC<DiabetesTratamentoTabProps> = ({
   }));
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [showPatientPreview, setShowPatientPreview] = useState(false);
+  const [pastedPrescriptionText, setPastedPrescriptionText] = useState('');
 
   useEffect(() => {
     setDraft({
@@ -36,6 +37,71 @@ export const DiabetesTratamentoTab: React.FC<DiabetesTratamentoTabProps> = ({
       medications: treatment.medications.map((m) => ({ ...m })),
     });
   }, [treatment]);
+
+  const handleParsePrescription = () => {
+    if (!pastedPrescriptionText.trim()) return;
+    const text = pastedPrescriptionText;
+    const insulinsList: Array<{ id: string; type: string; dose: string; scheduleInApp: string }> = [];
+    const medsList: Array<{ id: string; name: string; dose: string; schedule: string }> = [];
+
+    // Parse insulins (e.g., "Insulina NPH 12 UI", "NPH 10 UI no almoço")
+    const insulinRegex = /(?:insulina\s+)?(nph|regular|glargina|lispro|aspart|detemir|degludec)\b[^0-9]*(?:(\d+(?:[.,]\d+)?)\s*(?:ui)?)?/gi;
+    let match;
+    while ((match = insulinRegex.exec(text)) !== null) {
+      const type = match[1] ? match[1].toUpperCase() : 'NPH';
+      const dose = match[2] || '12';
+      let schedule = 'Almoço';
+      const lowerSub = text.substring(Math.max(0, match.index - 10), Math.min(text.length, match.index + 50)).toLowerCase();
+      if (lowerSub.includes('café') || lowerSub.includes('manha') || lowerSub.includes('jejum')) schedule = 'Café da manhã';
+      else if (lowerSub.includes('almoço')) schedule = 'Almoço';
+      else if (lowerSub.includes('jantar')) schedule = 'Jantar';
+      else if (lowerSub.includes('deitar') || lowerSub.includes('noite')) schedule = 'Ao deitar';
+
+      insulinsList.push({
+        id: `ins-parse-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+        type,
+        dose,
+        scheduleInApp: schedule,
+      });
+    }
+
+    // Parse medications (e.g., "Metformina 500 mg", "Losartana Potássica 50 mg")
+    const medKeywords = ['metformina', 'losartana', 'gliclazida', 'empagliflozina', 'dapagliflozina', 'linagliptina', 'sitagliptina', 'levotiroxina', 'sinvastatina', 'atorvastatina'];
+    medKeywords.forEach((kw) => {
+      if (text.toLowerCase().includes(kw)) {
+        const name = kw.charAt(0).toUpperCase() + kw.slice(1) + (kw === 'losartana' ? ' Potássica' : '');
+        // find dose like 500 mg or 50 mg
+        const doseRegex = new RegExp(`${kw}[^0-9]*(\\d+\\s*(?:mg|g|mcg)?)`, 'i');
+        const dMatch = text.match(doseRegex);
+        const dose = dMatch ? dMatch[1] : '500 mg';
+
+        let schedule = 'Jantar';
+        if (text.toLowerCase().indexOf(kw) < text.toLowerCase().indexOf('almoço') || text.toLowerCase().includes('manhã') || kw === 'losartana' || kw === 'levotiroxina') {
+          schedule = 'Café da manhã';
+        }
+
+        medsList.push({
+          id: `med-parse-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+          name,
+          dose,
+          schedule,
+        });
+      }
+    });
+
+    if (insulinsList.length > 0 || medsList.length > 0) {
+      setDraft((prev) => ({
+        ...prev,
+        insulins: insulinsList.length > 0 ? insulinsList : prev.insulins,
+        medications: medsList.length > 0 ? medsList : prev.medications,
+        agreedPlan: text.trim(),
+      }));
+      setSavedNotice('Prescrição extraída com sucesso! Verifique e clique em "Salvar tratamento".');
+    } else {
+      setSavedNotice('Não foi possível identificar medicamentos automaticamente. Preencha os campos abaixo.');
+    }
+    setTimeout(() => setSavedNotice(null), 5000);
+  };
 
   const handleUpdateInsulin = (
     idx: number,
@@ -137,6 +203,34 @@ export const DiabetesTratamentoTab: React.FC<DiabetesTratamentoTabProps> = ({
               <strong className="font-semibold text-[#172A30]">Não é prescrição:</strong> a receita
               continua sendo a do prontuário.
             </p>
+          </section>
+
+          {/* Copiar e colar prescrição (Smart Parser) */}
+          <section className="bg-[#FAF9F5] border border-[#E0DFDA] rounded-xl p-6 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[16px] font-bold font-jakarta text-[#0F3A45]">
+                📋 Copiar e colar prescrição (Extração Inteligente)
+              </h3>
+            </div>
+            <p className="text-[13px] text-[#586870] leading-relaxed">
+              Cole aqui o texto da prescrição ou prontuário anterior (ex: &ldquo;Insulina NPH 12 UI no almoço, Metformina 500 mg no jantar, Losartana Potássica 50 mg de manhã&rdquo;). O sistema preenche os campos automaticamente.
+            </p>
+            <div className="space-y-2">
+              <textarea
+                rows={3}
+                placeholder="Cole o texto da prescrição aqui..."
+                value={pastedPrescriptionText}
+                onChange={(e) => setPastedPrescriptionText(e.target.value)}
+                className="w-full p-3 text-[14px] rounded-xl border border-[#C5D5D2] bg-white text-[#172A30] focus:outline-none focus:ring-2 focus:ring-[#0F3A45]"
+              />
+              <button
+                type="button"
+                onClick={handleParsePrescription}
+                className="px-4 py-2 bg-[#0F3A45] hover:bg-[#164653] text-white text-[13px] font-bold font-jakarta rounded-xl transition-colors cursor-pointer shadow-2xs"
+              >
+                Anhar e preencher campos
+              </button>
+            </div>
           </section>
 
           {/* Card 2: Insulina */}
